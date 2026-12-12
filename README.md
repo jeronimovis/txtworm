@@ -17,6 +17,8 @@
 
 <p align="center">
   <a href="https://jeronimovis.github.io/txtworm/download/txtworm.zip"><strong>⬇ Download TXTworm</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://jeronimovis.github.io/txtworm/reference.html"><strong>📖 Illustrated reference</strong></a>
 </p>
 
 ---
@@ -25,21 +27,26 @@
 
 Nothing to install or build, and you don't need an account. Any aspiring writer can drop their text in a folder, put it online, and send people a link.
 
+The [illustrated reference](https://jeronimovis.github.io/txtworm/reference.html) shows every feature step by step, with drawings.
+
 ![A story in TXTworm, light mode](reading_light.png)
 
 ## Features
 
 - **A single story or a whole book:** one `text.md` gives you a story; a `content.md` plus numbered files or folders gives you an anthology or a novel.
-- **Paste and read:** paste any text into the opening screen, or use the clipboard button in the toolbar, and it opens as a story.
-- **Two layouts:**
+- **Paste and read:** paste any text into the opening screen, or choose **Open ▾ → Paste a text**, and it opens as a story.
+- **Edit and export:** the pencil button opens the story's plain text. Change it, click **Read** to see the result, or **Export** to download the new file.
+- **Three layouts:**
   - **Scroll:** continuous text in a calm central column.
-  - **A5:** renders numbered A5 pages, ready to print or save as a PDF.
+  - **A5:** numbered A5 pages, ready to print or save as a PDF.
+  - **A4:** the same book on A4 pages, with wider margins and slightly larger text.
+- **Save as a web page:** <kbd>Ctrl</kbd> + <kbd>S</kbd> saves the story as one simple `.html` file, in the style you're using, with its pictures inside. Send it by e-mail or put it on any website.
 - **Five styles:** Book, Academic, Editorial, Concrete and Modern, each in light and dark.
 - **Book typography:** justified, hyphenated paragraphs; a drop cap on each story's first paragraph; curly quotes, em dashes and ellipses.
-- **Covers and pictures:** a cover for the book, a cover for each chapter, and pictures anywhere in the text. Pictures shaped like an A5 page fill a whole page.
+- **Covers and pictures:** a cover for the book, a cover for each chapter, and pictures anywhere in the text. Pictures shaped like a page fill a whole page in A5 and A4.
 - **English and Spanish texts:** the language of each text is detected automatically. Hyphenation follows it, and the contents page is titled “Contents” or “Índice”. Texts in other languages are read as English.
-- **An interface in English or Spanish:** menus and the opening screen follow your browser's language, and you can switch at any time.
-- **Text size** with **−** and **+**, and it remembers your layout, size, style, theme and language.
+- **An interface in English or Spanish:** menus and the opening screen follow your browser's language, and one click on **EN / ES** switches.
+- **Text size** with **−** and **+**, and it remembers your layout, page size, text size, style, theme and language.
 
 ![Reading modes: the A5 title page, an A5 chapter opening in light and dark, and the Scroll view](reading_modes.png)
 
@@ -57,6 +64,8 @@ story/
 ```
 
 Upload the folder to your website or GitHub Pages and open its address. That's it. → [See it in action](https://jeronimovis.github.io/txtworm/story/)
+
+On GitHub Pages, also add an empty file called `.nojekyll` at the top of the repository. Without it, GitHub turns any `.md` file that starts with a `---` header block into a web page of its own, and the reader can't find the text.
 
 ### A book (anthology or novel)
 Add a contents file, `content.md` (or `content.txt`), and one numbered file per story or chapter:
@@ -139,12 +148,12 @@ Put a tag on a line of its own, wherever you want the picture:
 Text in quotes becomes the caption. Pictures are looked for in the chapter's folder first, then next to `index.html`. If one can't be found, the page says “Image not found: map.png” instead of showing a broken image.
 
 ### Full-page pictures
-In the A5 layout, any picture shaped like an A5 page (148 × 210 mm, about 5:7) fills the whole page, edge to edge, with no margins or page number. A book cover becomes a full cover. A chapter cover becomes the chapter's opening page. A picture in the middle of a story goes on the next page, after the current one fills with text.
+In the A5 and A4 layouts, any picture shaped like the page (148 × 210 mm, about 5:7; A4 has the same shape) fills the whole page, edge to edge, with no margins or page number. A book cover becomes a full cover. A chapter cover becomes the chapter's opening page. A picture in the middle of a story goes on the next page, after the current one fills with text.
 
 ## Writing your files
 
 - **One paragraph per line.** Write the way you normally do: each line is a paragraph, and blank lines between them are optional. Dialogue lines starting with “—” each get their own line.
-- **Hard-wrapped text** (lines cut at a fixed width, like Project Gutenberg books) is detected and joined back into full paragraphs.
+- **Hard-wrapped text** (lines cut at a fixed width, like Project Gutenberg books) is detected and joined back into full paragraphs, even when a few lines, such as web addresses, are longer than the rest.
 - **Title, subtitle and author:** start a story with a heading, an optional line in italics and a “By …” or “Por …” line:
 
   ```markdown
@@ -166,17 +175,19 @@ In the A5 layout, any picture shaped like an A5 page (148 × 210 mm, about 5:7) 
 
 - **Sections:** `## ELLA` makes a heading inside the story.
 - **Scene breaks:** a line with `---` or `***`.
-- **Emphasis:** `*italics*` and `**bold**`. Quotes, `>`, lists and links also work in `.md` files.
+- **Emphasis:** `*italics*` and `**bold**`. Quotes, `>`, lists and links also work in `.md` files. Curly quotes come out right next to italics and bold too: `"*Hola*," dijo.`
 - In a `.txt` file, the first line is the title if it's short and doesn't end in a full stop.
 - In a pasted text without a heading or header block, the first line is the title if it's short.
 
 ## Layouts
 
+Switch with the **scroll | A5** buttons in the toolbar. Click **A5** a second time to change to **A4**, and again to go back. The **Aa** menu has the same three choices in its *Page* row.
+
 ### Scroll
 Continuous text in a central column. In a book, the contents links jump to each chapter, and the list button in the toolbar takes you back to the contents.
 
-### A5
-A5 pages, laid out like a printed book:
+### A5 and A4
+Pages laid out like a printed book:
 
 - The front pages (cover, title page and contents) have no numbers.
 - Page 1 is the first page of the first story or chapter, always on a right-hand page.
@@ -184,8 +195,31 @@ A5 pages, laid out like a printed book:
 - Running heads show the book title on left-hand pages and the chapter title on right-hand pages.
 - The contents lists the page number of each chapter.
 - Paragraphs flow across pages without leaving a lonely first line at the bottom.
+- A4 pages have wider margins, and the text starts two sizes larger, so lines stay easy to read.
+- Pages are measured again when you zoom the browser, so no line gets cut off.
 
-Click the printer icon and choose “Save as PDF” to get a little book you can read anywhere.
+Click the printer icon and choose “Save as PDF” to get a little book you can read anywhere. The paper size follows the layout: A5 or A4. Printing from Scroll gives A5 pages with margins.
+
+## Editing a story
+
+Click the pencil button in the toolbar (or press <kbd>E</kbd>) to open the story's text in a plain editor:
+
+- **Read** (<kbd>Ctrl</kbd> + <kbd>Enter</kbd>) shows your changes in the reader, in the same style, layout and place.
+- **Export** (<kbd>Ctrl</kbd> + <kbd>S</kbd> inside the editor) downloads the text with its own file name, such as `text.md`. A pasted text is named after its title.
+- **Close** (<kbd>Esc</kbd>) leaves the editor, and asks first if you changed something.
+
+The editor works with single stories. A browser can't write to the files on your computer, so Export downloads a new copy for you to put in place of the old one. A story you opened or pasted comes back with your changes after a reload; a story loaded from a website goes back to the website's version until you upload the exported file.
+
+## Saving a story as a web page
+
+Press <kbd>Ctrl</kbd> + <kbd>S</kbd> (<kbd>⌘</kbd> + <kbd>S</kbd> on a Mac) while reading to save one `.html` file named after the story. It has:
+
+- the text in the Scroll layout, in the style and text size you're using;
+- a light / dark button, starting in light;
+- the pictures and covers stored inside the file, so it works on its own;
+- print settings with margins, and each chapter on a new page.
+
+Like the reader, it needs an internet connection for the fonts.
 
 ## Styles
 
@@ -213,15 +247,17 @@ It then appears in the Aa menu. Comments in the file explain each setting.
 
 TXTworm works out by itself whether a text is in English or Spanish. The language decides the hyphenation and the words the page writes: “Contents” or “Índice”, “Chapter 3” or “Capítulo 3”. Texts in any other language are treated as English.
 
-The interface (menus, buttons and the opening screen) is in Spanish when your browser is in Spanish, and in English otherwise. To switch, use the row at the bottom of the opening screen or the language button in the toolbar. TXTworm remembers your choice.
+The interface (menus, buttons and the opening screen) is in Spanish when your browser is in Spanish, and in English otherwise. To switch, click the **EN / ES** button in the toolbar, or use the row at the bottom of the opening screen. TXTworm remembers your choice.
 
 ## Reading on your own computer
 
 [Download TXTworm](https://jeronimovis.github.io/txtworm/download/txtworm.zip), unzip it and open `index.html` in any modern browser, then:
 
 - **A story:** click **Choose a file**, or drag a `.txt` or `.md` file onto the page.
-- **A book:** click **Open a folder** (the folder button) and choose the book's folder, or drag the whole folder onto the page.
-- **A text you copied:** paste it into the box on the opening screen and press **Read this text** (or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>). While reading, the clipboard button in the toolbar opens the same box.
+- **A book:** click **Open a folder** and choose the book's folder, or drag the whole folder onto the page.
+- **A text you copied:** paste it into the box on the opening screen and press **Read this text** (or <kbd>Ctrl</kbd> + <kbd>Enter</kbd>).
+
+While reading, the **Open ▾** button in the toolbar has the same three choices: **Open a file**, **Open a folder** and **Paste a text** (which opens an empty editor).
 
 Browsers don't let a page read the other files in its folder by itself, so on your computer you open them by hand. Online, the page finds everything on its own. Your files and pasted texts stay in your browser and are never uploaded anywhere.
 
@@ -236,19 +272,34 @@ https://example.com/stories/index.html?file=the-lamplighter.md
 | Key | Action |
 |-----|--------|
 | <kbd>+</kbd> / <kbd>−</kbd> | Larger / smaller text |
-| <kbd>P</kbd> | Switch between Scroll and A5 |
+| <kbd>P</kbd> | Switch between Scroll and pages |
+| <kbd>4</kbd> | Switch between A5 and A4 |
 | <kbd>D</kbd> | Light / dark mode |
 | <kbd>S</kbd> | Next style |
-| <kbd>L</kbd> | Language menu |
+| <kbd>L</kbd> | Switch between English and Spanish |
 | <kbd>C</kbd> | Go to the contents (books) |
 | <kbd>O</kbd> | Open a file |
-| <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Read the pasted text |
+| <kbd>E</kbd> | Edit the story |
+| <kbd>Ctrl</kbd> + <kbd>S</kbd> | Save the story as an `.html` page |
+| <kbd>Esc</kbd> | Close a menu |
+
+In the editor:
+
+| Key | Action |
+|-----|--------|
+| <kbd>Ctrl</kbd> + <kbd>Enter</kbd> | Read with your changes |
+| <kbd>Ctrl</kbd> + <kbd>S</kbd> | Export the text file |
+| <kbd>Esc</kbd> | Close the editor |
+
+On a Mac, use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>.
 
 ## Good to know
 
 - Everything is in one file, `index.html`. There's nothing to install and no build step. The [download](https://jeronimovis.github.io/txtworm/download/txtworm.zip) always has the latest version.
 - Fonts come from Google Fonts, so the page needs an internet connection to look its best. Offline, the page falls back to fonts already on your computer.
 - If a folder has both a `text.md` and a `content.md`, the book wins.
+- For a clean PDF, turn off the browser's own headers and footers in the print window.
+- Every feature, with drawings, is in the [reference](https://jeronimovis.github.io/txtworm/reference.html).
 
 ## Logo
 

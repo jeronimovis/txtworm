@@ -37,6 +37,9 @@
   /* A5 page margins (inner = gutter side) */
   --pm-top:19mm; --pm-bottom:19mm; --pm-inner:17mm; --pm-outer:15mm;
 
+  /* page size (A5 by default; A4 below) and a margin multiplier */
+  --pw:148mm; --ph:210mm; --pm-k:1;
+
   /* set by the script */
   --fs:20px; --fsA5:11pt; --s:1;
   color-scheme:light;
@@ -46,6 +49,8 @@
   --chrome:rgba(28,26,23,.88); --shadow:0 1px 2px rgba(0,0,0,.4),0 12px 34px rgba(0,0,0,.5);
   color-scheme:dark;
 }
+/* A4 pages: same proportions as A5, wider margins (every style's margins grow by the same factor) */
+:root[data-page=a4]{ --pw:210mm; --ph:297mm; --pm-k:1.5; }
 
 /* ---------- Base ---------- */
 *{box-sizing:border-box}
@@ -78,24 +83,33 @@ body.a5{background:var(--bg)}
   gap:2px;padding:5px;border-radius:18px;max-width:calc(100vw - 24px);
   background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
   border:1px solid var(--rule);box-shadow:0 4px 18px rgba(0,0,0,.1);font-family:var(--font-ui)}
-#langMenu{width:max-content}
 .menu button{appearance:none;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;height:32px;padding:0 13px;
   border-radius:999px;cursor:pointer}
 .menu button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
 .menu button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.menu .row{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:2px;
+  border-top:1px solid var(--rule);margin-top:3px;padding-top:5px}
+.menu .row > span{color:var(--muted);font-size:13px;padding:0 8px 0 4px}
 
-.pastepanel{position:fixed;top:62px;left:50%;transform:translateX(-50%);z-index:11;display:flex;flex-direction:column;
-  gap:.5rem;padding:10px;border-radius:18px;width:min(30rem,calc(100vw - 24px));
-  background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
-  border:1px solid var(--rule);box-shadow:0 4px 18px rgba(0,0,0,.1);font-family:var(--font-ui)}
-.pastepanel textarea{font:inherit;font-size:15px;line-height:1.5;color:var(--ink);background:var(--paper);
-  border:1px solid var(--rule);border-radius:10px;padding:.6em .8em;min-height:8em;resize:vertical}
-.pastepanel textarea::placeholder{color:var(--muted);font-style:italic}
-.pastepanel textarea:focus{outline:none;border-color:var(--accent)}
-.pastepanel button{appearance:none;align-self:center;font:inherit;font-size:15px;height:32px;padding:0 16px;border-radius:999px;
-  cursor:pointer;border:1px solid var(--ink);background:var(--ink);color:var(--paper)}
-.pastepanel button:disabled{opacity:.4;cursor:default}
-:root[data-style=concrete] :is(.pastepanel,.pastepanel textarea,.pastepanel button){border-radius:0}
+#openMenu{transform:none;flex-direction:column;flex-wrap:nowrap;align-items:stretch;border-radius:14px}
+#openMenu button{text-align:left}
+.bar .caret{width:11px;height:11px;margin-left:-2px;opacity:.6}
+
+/* ---------- Editor ---------- */
+#editor{position:fixed;inset:0;z-index:30;background:var(--paper);display:flex;flex-direction:column;font-family:var(--font-ui)}
+.ed-bar{display:flex;align-items:center;gap:6px;padding:10px 14px;border-bottom:1px solid var(--rule);background:var(--chrome)}
+.ed-name{flex:1;min-width:0;color:var(--muted);font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ed-bar button{appearance:none;font:inherit;font-size:15px;height:32px;min-width:32px;padding:0 14px;border-radius:999px;cursor:pointer;
+  border:1px solid var(--rule);background:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center}
+.ed-bar button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
+.ed-bar button.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.ed-bar button:disabled{opacity:.4;cursor:default}
+.ed-bar button.icon{border-color:transparent;padding:0 8px}
+.ed-bar svg{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+#edText{flex:1;display:block;width:100%;max-width:46rem;margin:0 auto;border:0;outline:none;resize:none;background:none;color:var(--ink);
+  font:inherit;font-size:17px;line-height:1.65;padding:1.6rem 1.4rem 4rem}
+#edText::placeholder{color:var(--muted);font-style:italic}
+:root[data-style=concrete] :is(.ed-bar button,#openMenu){border-radius:0}
 
 /* ---------- Prose ---------- */
 .prose{line-height:var(--leading);text-align:justify;hyphens:auto;-webkit-hyphens:auto;
@@ -198,17 +212,19 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 
 /* ---------- A5 pages ---------- */
 #pages{padding:84px 0 60px}
-.slot{width:calc(148mm * var(--s));height:calc(210mm * var(--s));margin:0 auto 26px;position:relative;scroll-margin-top:70px}
-.page{--body-h:calc(210mm - var(--pm-top) - var(--pm-bottom));
-  position:absolute;top:0;left:0;width:148mm;height:210mm;background:var(--paper);
+.slot{width:calc(var(--pw) * var(--s));height:calc(var(--ph) * var(--s));margin:0 auto 26px;position:relative;scroll-margin-top:70px}
+.page{--mt:calc(var(--pm-top) * var(--pm-k)); --mb:calc(var(--pm-bottom) * var(--pm-k));
+  --mi:calc(var(--pm-inner) * var(--pm-k)); --mo:calc(var(--pm-outer) * var(--pm-k));
+  --body-h:calc(var(--ph) - var(--mt) - var(--mb));
+  position:absolute;top:0;left:0;width:var(--pw);height:var(--ph);background:var(--paper);
   box-shadow:var(--shadow);transform:scale(var(--s));transform-origin:0 0;overflow:hidden;transition:background .3s}
-.page-body{position:absolute;top:var(--pm-top);bottom:var(--pm-bottom);left:var(--pm-inner);right:var(--pm-outer);
+.page-body{position:absolute;top:var(--mt);bottom:var(--mb);left:var(--mi);right:var(--mo);
   overflow:hidden;font-size:calc(var(--fsA5) * var(--text-scale))}
-.page.verso .page-body{left:var(--pm-outer);right:var(--pm-inner)}
+.page.verso .page-body{left:var(--mo);right:var(--mi)}
 .page-head,.page-num{position:absolute;left:0;right:0;text-align:center;color:var(--muted);font-family:var(--font-label);
   font-size:calc(var(--fsA5) * .78);letter-spacing:.12em;font-variant:small-caps;font-feature-settings:"onum"}
-.page-head{top:calc(var(--pm-top) * .5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 22mm}
-.page-num{bottom:calc(var(--pm-bottom) * .47);letter-spacing:.04em;font-size:calc(var(--fsA5) * .85)}
+.page-head{top:calc(var(--mt) * .5);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 22mm}
+.page-num{bottom:calc(var(--mb) * .47);letter-spacing:.04em;font-size:calc(var(--fsA5) * .85)}
 .page[data-first] > .page-body > .titleblock:first-child{margin-top:16mm;margin-bottom:9mm}
 .page.title-page .page-body{display:flex;flex-direction:column;justify-content:center}
 .page.title-page .titleblock{margin:0 0 18mm;font-size:1.15em}
@@ -266,12 +282,12 @@ a.toc-row:hover .toc-title{color:var(--accent)}
   .slot{margin:0;break-after:page;page-break-after:always}
   .slot:last-child{break-after:auto}
   .page{box-shadow:none;transform:none}
-  #column{padding:0}
+  #column{padding:0;max-width:none;font-size:calc(var(--fsA5) * var(--text-scale))}
   #column .chapter{break-before:page;padding-top:0}
   #column .toc{break-before:page}
 }
-@page{size:A5;margin:0}
 </style>
+<style id="pageRule">@page{size:A5;margin:0}</style>
 
 <style>
 /* =====================================================================
@@ -469,15 +485,13 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 <body>
 
 <nav class="bar" id="bar" hidden>
-  <button id="openBtn" title="Open a .md or .txt file (O)">
+  <button id="openBtn" title="Open (O)" aria-haspopup="menu">
     <svg viewBox="0 0 24 24"><path d="M6 3.5h8l4 4v13H6z"/><path d="M14 3.5v4h4M9 12h6M9 15h6M9 18h4"/></svg>
     <span class="hide-sm">Open</span>
+    <svg class="caret" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
   </button>
-  <button id="folderBtn" class="hide-sm" title="Open a folder (a whole book)" aria-label="Open a folder">
-    <svg viewBox="0 0 24 24"><path d="M4 5.5A1.5 1.5 0 0 1 5.5 4H10l2 2h6.5A1.5 1.5 0 0 1 20 7.5v11a1.5 1.5 0 0 1-1.5 1.5h-13A1.5 1.5 0 0 1 4 18.5z"/></svg>
-  </button>
-  <button id="pasteOpenBtn" title="Paste a text" aria-label="Paste a text">
-    <svg viewBox="0 0 24 24"><path d="M9 4.5H6.5A1.5 1.5 0 0 0 5 6v13.5A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V6a1.5 1.5 0 0 0-1.5-1.5H15"/><rect x="9" y="3" width="6" height="3" rx="1"/><path d="M9 11h6M9 14h6M9 17h4"/></svg>
+  <button id="editBtn" title="Edit the text (E)" aria-label="Edit the text" hidden>
+    <svg viewBox="0 0 24 24"><path d="M15.5 4.5l4 4L8.5 19.5H4.5v-4z"/><path d="M13.5 6.5l4 4"/></svg>
   </button>
   <button id="tocBtn" title="Contents (C)" aria-label="Contents" hidden>
     <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
@@ -500,13 +514,24 @@ a.toc-row:hover .toc-title{color:var(--accent)}
   </button>
 </nav>
 
-<div class="pastepanel" id="pastePanel" hidden>
-  <textarea id="pasteBox2" placeholder="Paste your text here" aria-label="Paste text to read"></textarea>
-  <button id="pasteBtn2" disabled title="Read the pasted text (Ctrl+Enter)">Read this text</button>
+<div class="menu" id="openMenu" role="menu" aria-label="Open" hidden>
+  <button id="mFile" role="menuitem">Open a file</button>
+  <button id="mFolder" role="menuitem">Open a folder</button>
+  <button id="mPaste" role="menuitem">Paste a text</button>
 </div>
 <div class="menu" id="styleMenu" role="menu" aria-label="Style" hidden></div>
-<div class="menu" id="langMenu" role="menu" aria-label="Language" hidden></div>
 <div id="loading">Opening…</div>
+
+<section id="editor" hidden>
+  <div class="ed-bar">
+    <span class="ed-name" id="edName"></span>
+    <button id="edTheme" class="icon" title="Light / dark" aria-label="Light / dark"></button>
+    <button id="edClose" title="Close (Esc)">Close</button>
+    <button id="edExport" title="Download the text file (Ctrl+S)">Export</button>
+    <button id="edRead" class="primary" title="Read with your changes (Ctrl+Enter)">Read</button>
+  </div>
+  <textarea id="edText" aria-label="Text"></textarea>
+</section>
 
 <section id="welcome" hidden>
   <h1>Open a story</h1>
@@ -590,11 +615,14 @@ const UI = {
   en: {
     openStory:"Open a story", dropHint:"Drop a .md or .txt file, or a whole folder, anywhere on this page.",
     chooseFile:"Choose a file", openFolder:"Open a folder", sample:"Read a sample",
-    pasteHere:"…or paste your text here", pastePanel:"Paste your text here", readThis:"Read this text", readThisTitle:"Read the pasted text (Ctrl+Enter)",
+    pasteHere:"…or paste your text here", readThis:"Read this text", readThisTitle:"Read the pasted text (Ctrl+Enter)",
     tip:"Tip: put {text} next to this page on your site, or a {content} with numbered chapters, and it opens by itself.",
     noFiles:"No .txt or .md files were found there.", opening:"Opening…", dropToRead:"Drop to read",
-    open:"Open", openTitle:"Open a .md or .txt file (O)", folderTitle:"Open a folder", pasteTitle:"Paste a text", contentsTitle:"Contents (C)",
-    scroll:"scroll", scrollTitle:"Continuous text (P)", a5Title:"A5 pages (P)", smaller:"Smaller text (−)", larger:"Larger text (+)",
+    open:"Open", openTitle:"Open (O)", openFile:"Open a file", pasteTitle:"Paste a text",
+    editTitle:"Edit the text (E)", readEdited:"Read", readEditedTitle:"Read with your changes (Ctrl+Enter)", exportText:"Export",
+    exportTitle:"Download the text file (Ctrl+S)", close:"Close", closeTitle:"Close (Esc)", discard:"Discard your changes?",
+    newText:"New text", editorPlaceholder:"Paste or write your text here", contentsTitle:"Contents (C)",
+    scroll:"scroll", scrollTitle:"Continuous text (P)", pagesTitle:"Pages (P) · click again to switch A5 / A4 (4)", page:"Page", smaller:"Smaller text (−)", larger:"Larger text (+)",
     style:"Style", language:"Language", theme:"Light / dark (D)", print:"Print / save as PDF",
     styles:{ book:"Book", academic:"Academic", editorial:"Editorial", concrete:"Concrete", modern:"Modern" },
     needFolder:"To read the chapters, open the whole folder (folder button), not just this file.",
@@ -604,11 +632,14 @@ const UI = {
   es: {
     openStory:"Abrir un cuento", dropHint:"Suelta un archivo .md o .txt, o una carpeta entera, en cualquier parte de esta página.",
     chooseFile:"Elegir un archivo", openFolder:"Abrir una carpeta", sample:"Leer un ejemplo",
-    pasteHere:"…o pega tu texto aquí", pastePanel:"Pega tu texto aquí", readThis:"Leer este texto", readThisTitle:"Leer el texto pegado (Ctrl+Enter)",
+    pasteHere:"…o pega tu texto aquí", readThis:"Leer este texto", readThisTitle:"Leer el texto pegado (Ctrl+Enter)",
     tip:"Consejo: pon {text} junto a esta página en tu sitio, o un {content} con capítulos numerados, y se abrirá solo.",
     noFiles:"No se encontraron archivos .txt ni .md allí.", opening:"Abriendo…", dropToRead:"Suelta para leer",
-    open:"Abrir", openTitle:"Abrir un archivo .md o .txt (O)", folderTitle:"Abrir una carpeta", pasteTitle:"Pegar un texto", contentsTitle:"Índice (C)",
-    scroll:"continuo", scrollTitle:"Texto continuo (P)", a5Title:"Páginas A5 (P)", smaller:"Texto más pequeño (−)", larger:"Texto más grande (+)",
+    open:"Abrir", openTitle:"Abrir (O)", openFile:"Abrir un archivo", pasteTitle:"Pegar un texto",
+    editTitle:"Editar el texto (E)", readEdited:"Leer", readEditedTitle:"Leer con tus cambios (Ctrl+Enter)", exportText:"Exportar",
+    exportTitle:"Descargar el archivo de texto (Ctrl+S)", close:"Cerrar", closeTitle:"Cerrar (Esc)", discard:"¿Descartar los cambios?",
+    newText:"Texto nuevo", editorPlaceholder:"Pega o escribe tu texto aquí", contentsTitle:"Índice (C)",
+    scroll:"continuo", scrollTitle:"Texto continuo (P)", pagesTitle:"Páginas (P) · clic otra vez para cambiar A5 / A4 (4)", page:"Página", smaller:"Texto más pequeño (−)", larger:"Texto más grande (+)",
     style:"Estilo", language:"Idioma", theme:"Claro / oscuro (D)", print:"Imprimir / guardar como PDF",
     styles:{ book:"Libro", academic:"Académico", editorial:"Editorial", concrete:"Hormigón", modern:"Moderno" },
     needFolder:"Para leer los capítulos, abre la carpeta entera (botón de carpeta), no solo este archivo.",
@@ -625,16 +656,22 @@ function applyUI(){
   const t = T(), ui = uiLang();
   const title = (sel, v) => { const e = $(sel); e.title = v; if (e.hasAttribute("aria-label")) e.setAttribute("aria-label", v.replace(/\s*[(（].*$/, "")); };
   const text = (sel, v) => { $(sel).textContent = v; };
-  [$("#bar"), $("#welcome"), $("#pastePanel"), $("#styleMenu"), $("#langMenu"), $("#loading")].forEach(e => e.lang = ui);
+  [$("#bar"), $("#welcome"), $("#openMenu"), $("#editor"), $("#styleMenu"), $("#loading")].forEach(e => e.lang = ui);
   // toolbar
   title("#openBtn", t.openTitle); text("#openBtn span", t.open);
-  title("#folderBtn", t.folderTitle); title("#pasteOpenBtn", t.pasteTitle); title("#tocBtn", t.contentsTitle);
-  title("#modeScroll", t.scrollTitle); text("#modeScroll span", t.scroll); title("#modeA5", t.a5Title);
+  text("#mFile", t.openFile); text("#mFolder", t.openFolder); text("#mPaste", t.pasteTitle);
+  title("#editBtn", t.editTitle); title("#tocBtn", t.contentsTitle);
+  title("#modeScroll", t.scrollTitle); text("#modeScroll span", t.scroll); title("#modeA5", t.pagesTitle);
   title("#smaller", t.smaller); title("#bigger", t.larger);
   title("#styleBtn", t.style + ": " + styleName(root.dataset.style || DEFAULT_STYLE) + " (S)");
   title("#langBtn", t.language + ": " + WORDS[ui].name + " (L)"); $("#langBtn").innerHTML = '<span class="sc">' + ui + '</span>';
   title("#themeBtn", t.theme); title("#printBtn", t.print);
-  $("#pasteBox2").placeholder = t.pastePanel; text("#pasteBtn2", t.readThis); $("#pasteBtn2").title = t.readThisTitle;
+  // editor
+  text("#edRead", t.readEdited); $("#edRead").title = t.readEditedTitle;
+  text("#edExport", t.exportText); $("#edExport").title = t.exportTitle;
+  text("#edClose", t.close); $("#edClose").title = t.closeTitle;
+  title("#edTheme", t.theme); $("#edText").placeholder = t.editorPlaceholder;
+  if (edMode === "new") text("#edName", t.newText);
   // opening screen
   text("#welcome h1", t.openStory); text("#welcome > p:not(.msg)", t.dropHint);
   text("#welcomeOpen", t.chooseFile); text("#welcomeFolder", t.openFolder); text("#sampleBtn", t.sample);
@@ -653,7 +690,6 @@ function langButtons(){
   });
 }
 function setUiLang(k){
-  $("#langMenu").hidden = true;
   if (k === uiLang()) return;
   st.ui = k; saveSettings();
   applyUI(); render(true);
@@ -673,8 +709,12 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} },
   del(k){ try{ localStorage.removeItem(k); }catch{} }
 };
-const st = Object.assign({ mode:"scroll", size:DEFAULT_SIZE, theme:null, style:null, ui:null }, store.get("reader.settings") || {});
+const st = Object.assign({ mode:"scroll", page:"a5", size:DEFAULT_SIZE, theme:null, style:null, ui:null }, store.get("reader.settings") || {});
 st.size = Math.max(0, Math.min(SIZES_PX.length-1, st.size|0));
+if (st.page !== "a4") st.page = "a5";
+/* A4 pages use type two steps larger, so lines don't get too long */
+const A4_STEP = 2;
+const pagePt = () => SIZES_PT[Math.min(SIZES_PT.length - 1, st.size + (st.page === "a4" ? A4_STEP : 0))];
 const saveSettings = () => store.set("reader.settings", st);
 
 let doc = null;      // what is open: {kind:"single"|"book", ...}
@@ -730,7 +770,9 @@ function isHardWrapped(src){
   const lines = src.split("\n").map(l => l.trim()).filter(l => l && !/^(#|>|[-*+]\s|\d+[.)]\s|\[|!\[|```)/.test(l));
   if (!/\n\s*\n/.test(src.trim()) || !lines.length) return false;
   const lens = lines.map(l => l.length);
-  return Math.max(...lens) <= 85 && lens.filter(n => n >= 50 && n <= 82).length / lens.length > 0.5;
+  // almost all lines short (one long line, like a URL, must not spoil it)
+  const sorted = [...lens].sort((a, b) => a - b);
+  return sorted[Math.floor(sorted.length * 0.95)] <= 85 && lens.filter(n => n >= 50 && n <= 82).length / lens.length > 0.5;
 }
 
 /* Fiction is usually written one paragraph per line, so (unlike strict Markdown)
@@ -795,15 +837,26 @@ function txtToHtml(src){
 }
 
 /* ---------- Typography polish ---------- */
-const smartStr = s => s
-  .replace(/\.\.\./g,"…").replace(/---/g,"—").replace(/--/g,"—").replace(/ - /g," – ")
-  .replace(/(^|[\s(\[{—–\-])"/g,"$1“").replace(/"/g,"”")
-  .replace(/(^|[\s(\[{—–\-])'/g,"$1‘").replace(/'/g,"’");
+/* before: the character just before this text (e.g. the end of an italic word),
+   so a quote right after *italics* or **bold** is still read as a closing quote. */
+const smartStr = (s, before = "") => {
+  s = s.replace(/\.\.\./g,"…").replace(/---/g,"—").replace(/--/g,"—").replace(/ - /g," – ");
+  const lead = before.slice(-1);
+  return (lead + s)
+    .replace(/(^|[\s(\[{—–\-])"/g,"$1“").replace(/"/g,"”")
+    .replace(/(^|[\s(\[{—–\-])'/g,"$1‘").replace(/'/g,"’")
+    .slice(lead.length);
+};
+const TEXT_BLOCK = "p,li,h1,h2,h3,h4,h5,h6,blockquote,figcaption,pre,td,th";
 function smarten(node){
-  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT, {
-    acceptNode: n => n.parentElement?.closest("pre,code") ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT
-  });
-  let t; while ((t = w.nextNode())) t.nodeValue = smartStr(t.nodeValue);
+  const w = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
+  let t, before = "", block = null;
+  while ((t = w.nextNode())){
+    const b = t.parentElement?.closest(TEXT_BLOCK) || t.parentNode;
+    if (b !== block){ block = b; before = ""; }          // a new paragraph starts fresh
+    if (!t.parentElement?.closest("pre,code")) t.nodeValue = smartStr(t.nodeValue, before);
+    if (t.nodeValue) before = t.nodeValue;
+  }
 }
 const plainHtml = s => esc(smartStr(String(s).trim()));
 /* Which language a text is in: common words decide between Spanish, English and
@@ -1207,6 +1260,9 @@ function tocItems(m){
    ===================================================================== */
 function renderScroll(m){
   const col = $("#column"); col.lang = m.lang;
+  col.replaceChildren(...scrollParts(m));
+}
+function scrollParts(m){
   const parts = [];
   if (m.cover) parts.push(coverFig(m.cover, "cover"));
   parts.push(titleBlock(m.meta));
@@ -1222,7 +1278,120 @@ function renderScroll(m){
       parts.push(sec);
     });
   }
-  col.replaceChildren(...parts);
+  return parts;
+}
+
+/* =====================================================================
+   SAVE (Ctrl+S): one simple .html file — the text in the scroll layout,
+   in the current style and text size, with a light/dark switch.
+   Images are put inside the file so it works anywhere.
+   ===================================================================== */
+const READER_ONLY = /\.(bar|menu|ed-bar|ed-name|slot|page|page-body|page-head|page-num|plate|drop)\b|#(welcome|loading|pages|styleMenu|openMenu|editor|edText)\b/;
+function savedCss(style){
+  const keep = sel => {
+    if (READER_ONLY.test(sel)) return false;
+    for (const m of sel.matchAll(/\[data-style="?([\w-]+)"?\]/g)) if (m[1] !== style) return false;
+    return true;
+  };
+  const walk = rules => [...rules].map(r => {
+    if (r instanceof CSSStyleRule) return keep(r.selectorText) ? r.cssText : "";
+    if (r instanceof CSSMediaRule){
+      if (/print/i.test(r.media.mediaText)) return "";       // the saved file has its own print rules
+      const inner = walk(r.cssRules); return inner ? `@media ${r.media.mediaText}{\n${inner}\n}` : "";
+    }
+    if (r instanceof CSSPageRule) return "";
+    return r.cssText;
+  }).filter(Boolean).join("\n");
+  return [...document.styleSheets]
+    .filter(s => s.ownerNode && s.ownerNode.tagName === "STYLE" && s.ownerNode.id !== "pageRule")
+    .map(s => walk(s.cssRules)).join("\n");
+}
+const SAVED_CSS = `
+body{background:var(--paper)}
+#column{padding:4.5rem 1.4rem 6rem}
+.theme{position:fixed;top:12px;right:12px;z-index:5;appearance:none;width:38px;height:38px;padding:0;border-radius:999px;
+  border:1px solid var(--rule);background:var(--chrome);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;
+  backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.theme svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+:root[data-style=concrete] .theme{border-radius:0}
+@media print{
+  :root[data-style][data-theme]{--paper:#fff;--bg:#fff}
+  .theme{display:none}
+  body{background:#fff}
+  #column{padding:0;max-width:none;font-size:calc(11pt * var(--text-scale))}
+  #column .toc,#column .chapter{break-before:page}
+  #column .chapter{padding-top:0}
+  figure,img{break-inside:avoid}
+  .chapter-head,.titleblock,.prose > :is(h1,h2,h3,h4,h5,h6){break-after:avoid}
+}
+@page{margin:18mm 16mm 20mm}`;
+const savedJs = () => `(function(){
+var r=document.documentElement,b=document.getElementById("theme"),k="txtworm.theme";
+var MOON=${JSON.stringify(ICON_MOON)},SUN=${JSON.stringify(ICON_SUN)};
+function set(t,keep){r.dataset.theme=t;b.innerHTML=t==="dark"?SUN:MOON;if(keep)try{localStorage.setItem(k,t)}catch(e){}}
+var s=null;try{s=localStorage.getItem(k)}catch(e){}
+set(s==="dark"?"dark":"light");
+b.onclick=function(){set(r.dataset.theme==="dark"?"light":"dark",true)};
+var was;
+addEventListener("beforeprint",function(){was=r.dataset.theme;r.dataset.theme="light"});
+addEventListener("afterprint",function(){if(was)r.dataset.theme=was});
+})();`;
+async function toDataUrl(url){
+  try{
+    const r = await fetch(url); if (!r.ok) return null;
+    const b = await r.blob();
+    return await new Promise(res => { const f = new FileReader(); f.onload = () => res(f.result); f.onerror = () => res(null); f.readAsDataURL(b); });
+  }catch{ return null; }
+}
+function download(blob, name){
+  const url = URL.createObjectURL(blob);
+  const a = el("a"); a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+let saving = false;
+async function saveHtml(){
+  if (!doc || saving) return;
+  saving = true;
+  try{
+    const m = buildModel();
+    const style = root.dataset.style || DEFAULT_STYLE;
+    const main = el("main", "prose"); main.id = "column"; main.lang = m.lang;
+    main.append(...scrollParts(m));
+    await Promise.all([...main.querySelectorAll("img")].map(async img => {
+      const src = img.getAttribute("src") || "";
+      if (!src || src.startsWith("data:")) return;
+      const d = await toDataUrl(img.src);
+      if (d) img.src = d;
+      else if (src.startsWith("blob:")) (img.closest("figure") || img).remove();
+      // a web image that can't be read stays a link to the web
+    }));
+    main.querySelectorAll(".toc-page,.toc-dots").forEach(e => e.remove());
+    const fonts = STYLES[style] && STYLES[style].fonts;
+    const icon = document.querySelector('link[rel="icon"]')?.getAttribute("href");
+    const html = `<!doctype html>
+<html lang="${esc(m.lang)}" data-style="${esc(style)}" data-theme="light" style="--fs:${SIZES_PX[st.size]}px">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(m.meta.titleText)}</title>
+${icon ? `<link rel="icon" href="${esc(icon)}">\n` : ""}${fonts ? `<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="${esc(fonts)}">\n` : ""}<style>
+${savedCss(style)}
+${SAVED_CSS}
+</style>
+</head>
+<body>
+<button class="theme" id="theme" type="button" title="${esc(T().theme)}" aria-label="${esc(T().theme.replace(/\s*\(.*$/, ""))}"></button>
+${main.outerHTML}
+<script>${savedJs()}<\/script>
+</body>
+</html>
+`;
+    const name = (m.meta.titleText || "").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim() || "story";
+    download(new Blob([html], { type: "text/html;charset=utf-8" }), name + ".html");
+  } finally { saving = false; }
 }
 
 /* =====================================================================
@@ -1391,7 +1560,7 @@ const styleKey = s => { s = String(s || "").trim().toLowerCase(); s = STYLE_ALIA
 const pickStyle = docStyle => styleKey(st.style) || styleKey(docStyle) || DEFAULT_STYLE;
 
 function scaleToFit(){
-  const pageW = 148 * 96 / 25.4;
+  const pageW = (st.page === "a4" ? 210 : 148) * 96 / 25.4;
   root.style.setProperty("--s", Math.min(1, (window.innerWidth - 24) / pageW).toFixed(4));
 }
 
@@ -1399,15 +1568,23 @@ function scaleToFit(){
 function setLang(lang){ root.dataset.lang = lang; root.lang = lang; }
 
 let renderSeq = 0;
+let lastDpr = window.devicePixelRatio || 1;   // browser zoom when the pages were last measured
 async function render(keepPlace){
   const seq = ++renderSeq;
   const se = document.scrollingElement;
   const ratio = keepPlace ? se.scrollTop / Math.max(1, se.scrollHeight - innerHeight) : 0;
   root.style.setProperty("--fs", SIZES_PX[st.size] + "px");
-  root.style.setProperty("--fsA5", SIZES_PT[st.size] + "pt");
-  $("#sizeLabel").textContent = st.mode === "a5" ? SIZES_PT[st.size] + "pt" : SIZES_PX[st.size] + "px";
+  root.style.setProperty("--fsA5", (st.mode === "a5" ? pagePt() : SIZES_PT[st.size]) + "pt");
+  root.dataset.page = st.page;
+  // Pages carry their own margins; scroll text printed on A5 gets normal margins.
+  $("#pageRule").textContent = st.mode === "a5"
+    ? `@page{size:${st.page.toUpperCase()};margin:0}`
+    : "@page{size:A5;margin:18mm 16mm 20mm}";
+  lastDpr = window.devicePixelRatio || 1;
+  $("#sizeLabel").textContent = st.mode === "a5" ? pagePt() + "pt" : SIZES_PX[st.size] + "px";
   $("#modeScroll").setAttribute("aria-pressed", st.mode === "scroll");
   $("#modeA5").setAttribute("aria-pressed", st.mode === "a5");
+  $("#modeA5").textContent = st.page.toUpperCase();
   $("#styleBtn").hidden = Object.keys(STYLES).length < 2;
   document.body.classList.toggle("a5", st.mode === "a5");
   $("#loading").hidden = true;
@@ -1420,6 +1597,7 @@ async function render(keepPlace){
   $("#welcome").hidden = true; $("#bar").hidden = false;
   const m = buildModel();
   $("#tocBtn").hidden = m.kind !== "book";
+  $("#editBtn").hidden = m.kind !== "single";
   root.dataset.style = pickStyle(m.style);
   applyUI();
   document.title = m.meta.titleText;
@@ -1493,7 +1671,7 @@ const ICON_SUN = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path 
 function applyTheme(){
   const t = st.theme || (mq.matches ? "dark" : "light");
   root.dataset.theme = t;
-  $("#themeBtn").innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
+  $("#themeBtn").innerHTML = $("#edTheme").innerHTML = t === "dark" ? ICON_SUN : ICON_MOON;
 }
 mq.addEventListener?.("change", applyTheme);
 
@@ -1501,6 +1679,14 @@ mq.addEventListener?.("change", applyTheme);
 const openPicker = () => $("#file").click();
 const openFolder = () => $("#folder").click();
 const setMode = m => { if (st.mode === m) return; st.mode = m; saveSettings(); render(false); };
+/* Page size: A5 or A4. Choosing one also shows the pages. */
+const setPage = p => {
+  $("#styleMenu").hidden = true;
+  if (st.page === p && st.mode === "a5") return;
+  const wasPages = st.mode === "a5";
+  st.page = p; st.mode = "a5"; saveSettings(); render(wasPages);
+};
+const togglePage = () => setPage(st.page === "a5" ? "a4" : "a5");
 const resize = d => { const n = Math.max(0, Math.min(SIZES_PX.length-1, st.size + d)); if (n === st.size) return; st.size = n; saveSettings(); render(true); };
 const toggleTheme = () => { st.theme = root.dataset.theme === "dark" ? "light" : "dark"; saveSettings(); applyTheme(); };
 const setStyle = k => { $("#styleMenu").hidden = true; if (k === root.dataset.style) return; st.style = k; saveSettings(); render(true); };
@@ -1511,84 +1697,160 @@ const nextStyle = () => {
 const toggleStyleMenu = () => {
   const m = $("#styleMenu");
   if (!m.hidden){ m.hidden = true; return; }
-  $("#pastePanel").hidden = true; $("#langMenu").hidden = true;
+  $("#openMenu").hidden = true;
   m.replaceChildren(...Object.entries(STYLES).map(([k, s]) => {
     const b = el("button"); b.textContent = styleName(k); b.setAttribute("role", "menuitemradio");
     b.setAttribute("aria-pressed", k === root.dataset.style); b.onclick = () => setStyle(k); return b;
   }));
+  const row = el("div", "row"); row.append(el("span", null, esc(T().page)));
+  const sc = el("button", null, `<span class="sc">${esc(T().scroll)}</span>`); sc.setAttribute("role", "menuitemradio");
+  sc.setAttribute("aria-pressed", st.mode === "scroll"); sc.onclick = () => { m.hidden = true; setMode("scroll"); }; row.append(sc);
+  ["a5", "a4"].forEach(p => {
+    const b = el("button"); b.textContent = p.toUpperCase(); b.setAttribute("role", "menuitemradio");
+    b.setAttribute("aria-pressed", st.mode === "a5" && st.page === p); b.onclick = () => setPage(p); row.append(b);
+  });
+  m.append(row);
   m.hidden = false;
 };
 document.addEventListener("click", e => {
   if (!e.target.closest("#styleMenu,#styleBtn")) $("#styleMenu").hidden = true;
-  if (!e.target.closest("#langMenu,#langBtn")) $("#langMenu").hidden = true;
-  if (!e.target.closest("#pastePanel,#pasteOpenBtn")) $("#pastePanel").hidden = true;
+  if (!e.target.closest("#openMenu,#openBtn")) $("#openMenu").hidden = true;
 });
 const goToc = () => { const t = document.getElementById("toc"); if (t) t.scrollIntoView({ behavior:"smooth" }); };
 
-$("#openBtn").onclick = openPicker;
-$("#folderBtn").onclick = openFolder;
+/* Open ▾ : a file, a folder, or a pasted text */
+const closeMenus = () => { $("#openMenu").hidden = true; $("#styleMenu").hidden = true; };
+const toggleOpenMenu = () => {
+  const m = $("#openMenu");
+  if (!m.hidden){ m.hidden = true; return; }
+  closeMenus();
+  m.style.left = Math.max(8, $("#openBtn").getBoundingClientRect().left) + "px";
+  m.hidden = false;
+};
+$("#openBtn").onclick = toggleOpenMenu;
+$("#mFile").onclick = () => { closeMenus(); openPicker(); };
+$("#mFolder").onclick = () => { closeMenus(); openFolder(); };
+$("#mPaste").onclick = () => openEditor("new");
+$("#editBtn").onclick = () => openEditor("edit");
 $("#welcomeOpen").onclick = openPicker;
 $("#welcomeFolder").onclick = openFolder;
 $("#file").onchange = e => { const r = entriesFromInput(e.target.files); openEntries(r.entries, r.name); e.target.value = ""; };
 $("#folder").onchange = e => { const r = entriesFromInput(e.target.files); openEntries(r.entries, r.name); e.target.value = ""; };
 $("#modeScroll").onclick = () => setMode("scroll");
-$("#modeA5").onclick = () => setMode("a5");
+$("#modeA5").onclick = () => st.mode === "a5" ? togglePage() : setMode("a5");   // second click: A5 ⇄ A4
 $("#smaller").onclick = () => resize(-1);
 $("#bigger").onclick = () => resize(1);
 $("#themeBtn").onclick = toggleTheme;
 $("#styleBtn").onclick = toggleStyleMenu;
-const toggleLangMenu = () => {
-  const m = $("#langMenu");
-  if (!m.hidden){ m.hidden = true; return; }
-  $("#styleMenu").hidden = true; $("#pastePanel").hidden = true;
-  m.replaceChildren(...langButtons());
-  m.hidden = false;
-};
-$("#langBtn").onclick = toggleLangMenu;
+/* EN ⇄ ES in one click (goes round all languages if more are added) */
+const nextUiLang = () => { const keys = Object.keys(WORDS); setUiLang(keys[(keys.indexOf(uiLang()) + 1) % keys.length]); };
+$("#langBtn").onclick = nextUiLang;
 $("#tocBtn").onclick = goToc;
 $("#printBtn").onclick = () => window.print();
-/* Two paste boxes: one on the welcome screen, one in the panel under the toolbar */
+/* The paste box on the opening screen */
 function pasteBox(box, btn){
   const read = async () => {
     const text = box.value;
     if (!text.trim()) return;
-    if (source && source.close) source.close();
-    source = memorySource();
-    await loadSingle(source, { text, name: "pasted.md" });
-    box.value = ""; btn.disabled = true; $("#pastePanel").hidden = true;
-    history.replaceState(null, "", location.pathname + location.search);
-    render(false);
+    await readNew(text);
+    box.value = ""; btn.disabled = true;
   };
   box.oninput = () => { btn.disabled = !box.value.trim(); };
-  box.onkeydown = e => {
-    if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); read(); }
-    else if (e.key === "Escape") $("#pastePanel").hidden = true;
-  };
+  box.onkeydown = e => { if (e.key === "Enter" && (e.ctrlKey || e.metaKey)){ e.preventDefault(); read(); } };
   btn.onclick = read;
 }
 pasteBox($("#pasteBox"), $("#pasteBtn"));
-pasteBox($("#pasteBox2"), $("#pasteBtn2"));
-const togglePastePanel = () => {
-  const p = $("#pastePanel");
-  $("#styleMenu").hidden = true;
-  $("#langMenu").hidden = true;
-  p.hidden = !p.hidden;
-  if (!p.hidden) $("#pasteBox2").focus();
-};
-$("#pasteOpenBtn").onclick = togglePastePanel;
+async function readNew(text){
+  if (source && source.close) source.close();
+  source = memorySource();
+  await loadSingle(source, { text, name: "pasted.md" });
+  history.replaceState(null, "", location.pathname + location.search);
+  render(false);
+}
+
+/* =====================================================================
+   EDITOR — plain text: change a story and read it again, or export it.
+   "edit": the story being read · "new": an empty page to paste into
+   ===================================================================== */
+let edMode = null, edOriginal = "";
+const edIsOpen = () => !$("#editor").hidden;
+const edChanged = () => edIsOpen() && $("#edText").value !== edOriginal;
+function openEditor(mode){
+  closeMenus();
+  if (mode === "edit" && !(doc && doc.kind === "single")) return;
+  edMode = mode;
+  edOriginal = mode === "edit" ? doc.text : "";
+  const ta = $("#edText");
+  ta.value = edOriginal;
+  ta.lang = mode === "edit" ? (doc.detected || root.lang) : uiLang();
+  $("#edName").textContent = mode === "edit" ? exportName(edOriginal) : T().newText;
+  edButtons();
+  $("#editor").hidden = false; document.body.style.overflow = "hidden";
+  ta.focus(); ta.setSelectionRange(0, 0); ta.scrollTop = 0;
+}
+function edButtons(){ const empty = !$("#edText").value.trim(); $("#edRead").disabled = empty; $("#edExport").disabled = empty; }
+function closeEditor(force){
+  if (!force && edChanged() && !confirm(T().discard)) return;
+  $("#editor").hidden = true; document.body.style.overflow = ""; edMode = null;
+}
+async function readEdited(){
+  const text = $("#edText").value;
+  if (!text.trim()) return;
+  if (edMode === "edit" && doc && doc.kind === "single"){
+    await loadSingle(source || memorySource(), { text, name: doc.name });   // same images, same place
+    closeEditor(true); render(true);
+  } else {
+    closeEditor(true); await readNew(text);
+  }
+}
+/* The file's own name; a pasted text is named after its title */
+function exportName(text){
+  const own = edMode === "edit" && doc ? String(doc.name || "").split("/").pop() : "";
+  if (own && !/^(pasted|sample)\.md$/i.test(own)) return own;
+  const { meta, text: body } = frontMatter(text);
+  const first = meta.title || body.split("\n").find(l => l.trim()) || "";
+  const name = first.replace(/^#+\s*/, "").replace(/[*_`]/g, "").replace(/[^\p{L}\p{N} ._-]+/gu, "")
+    .replace(/\s+/g, " ").trim().slice(0, 60).trim();
+  return (name || "story") + ".md";
+}
+function exportText(){
+  const text = $("#edText").value;
+  if (!text.trim()) return;
+  const name = exportName(text);
+  download(new Blob([text], { type: (/\.te?xt$/i.test(name) ? "text/plain" : "text/markdown") + ";charset=utf-8" }), name);
+}
+$("#edText").oninput = edButtons;
+$("#edRead").onclick = readEdited;
+$("#edExport").onclick = exportText;
+$("#edClose").onclick = () => closeEditor();
+$("#edTheme").onclick = toggleTheme;
+addEventListener("beforeunload", e => { if (edChanged()){ e.preventDefault(); e.returnValue = ""; } });
 $("#sampleBtn").onclick = async () => { source = memorySource(); await loadSingle(source, { text: SAMPLE, name: "sample.md" }); render(false); };
 
 document.addEventListener("keydown", e => {
+  const mod = (e.ctrlKey || e.metaKey) && !e.altKey;
+  // In the editor: Ctrl+S exports the text, Ctrl+Enter reads it, Esc closes; no other shortcuts.
+  if (edIsOpen()){
+    if (mod && e.key.toLowerCase() === "s"){ e.preventDefault(); exportText(); }
+    else if (mod && e.key === "Enter"){ e.preventDefault(); readEdited(); }
+    else if (e.key === "Escape"){ e.preventDefault(); closeEditor(); }
+    return;
+  }
+  if (e.key === "Escape"){ closeMenus(); return; }
+  // Ctrl+S / Cmd+S: save what is open as one simple .html file
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s" && doc){ e.preventDefault(); saveHtml(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
   const k = e.key.toLowerCase();
   if (k === "+" || k === "=") resize(1);
   else if (k === "-" || k === "_") resize(-1);
   else if (k === "d") toggleTheme();
   else if (k === "p") setMode(st.mode === "a5" ? "scroll" : "a5");
+  else if (k === "4" && doc) togglePage();
   else if (k === "o") openPicker();
+  else if (k === "e" && doc && doc.kind === "single") openEditor("edit");
   else if (k === "c" && doc && doc.kind === "book") goToc();
   else if (k === "s") nextStyle();
-  else if (k === "l" && doc) toggleLangMenu();
+  else if (k === "l" && doc) nextUiLang();
 });
 
 let dragDepth = 0;
@@ -1610,7 +1872,15 @@ addEventListener("scroll", () => {
   lastY = y;
 }, { passive:true });
 addEventListener("mousemove", e => { if (e.clientY < 70) $("#bar").classList.remove("hidden"); });
-addEventListener("resize", () => { if (st.mode === "a5") scaleToFit(); });
+/* Browser zoom changes how fonts are drawn, so the pages are measured again (otherwise a line could be cut off). */
+let zoomTimer = 0;
+addEventListener("resize", () => {
+  if (st.mode !== "a5") return;
+  scaleToFit();
+  if (doc && (window.devicePixelRatio || 1) !== lastDpr){
+    clearTimeout(zoomTimer); zoomTimer = setTimeout(() => render(true), 300);
+  }
+});
 
 /* ---------- Sample ---------- */
 const SAMPLE = `---

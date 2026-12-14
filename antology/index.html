@@ -928,6 +928,8 @@ function parseDoc(raw, name, o = {}){
   // A chapter named in the contents list: the file's own title always wins;
   // the name in the contents list is used only when the file has no title of its own.
   if (o.forcedTitle && !title) title = plainHtml(o.forcedTitle);
+  // Titles already have their own weight: bold written in the file (**Title**) is dropped.
+  if (from === "doc") title = title.replace(/<\/?(strong|b)>/gi, "");
   if (!title) title = esc(o.fallbackTitle || prettyName(name) || T().untitled);
   return { title, subtitle, author, titleText: textOf(title), frag, style: meta.style, text };
 }

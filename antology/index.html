@@ -725,7 +725,6 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const prettyName = n => decodeURIComponent((n||"").split("/").filter(Boolean).pop() || "")
   .replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").replace(/\s+/g," ").trim().replace(/^./, c => c.toUpperCase());
-const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const textOf = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 const encodePath = p => p.split("/").map(encodeURIComponent).join("/");
 const IMG_EXT = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
@@ -900,8 +899,7 @@ function parseDoc(raw, name, o = {}){
   smarten(frag);
 
   const first = () => frag.firstElementChild;
-  const taken = [];
-  const take = () => { const e = first(); e.remove(); taken.push(e); return e; };
+  const take = () => { const e = first(); e.remove(); return e; };
   let title = meta.title ? plainHtml(meta.title) : null, from = title ? "meta" : null;
   let subtitle = meta.subtitle ? plainHtml(meta.subtitle) : null;
   let author = meta.author ? plainHtml(meta.author) : null;
@@ -922,16 +920,7 @@ function parseDoc(raw, name, o = {}){
       author = take().innerHTML.replace(/^\s*(by|por)\s+/i,"");
     }
   }
-  // A chapter named in the contents list: if the file's first lines were not that same title, give them back.
-  if (o.forcedTitle){
-    if (from === "doc" && !norm(textOf(title)).includes(norm(o.forcedTitle))){
-      for (let k = taken.length - 1; k >= 0; k--) frag.prepend(taken[k]);
-      subtitle = meta.subtitle ? plainHtml(meta.subtitle) : null;
-      author = meta.author ? plainHtml(meta.author) : null;
-    }
-    title = plainHtml(o.forcedTitle);
-  }
-  if (!title) title = esc(o.fallbackTitle || prettyName(name) || T().untitled);
+  if (!title) title = plainHtml(o.fallbackTitle || prettyName(name) || T().untitled);
   return { title, subtitle, author, titleText: textOf(title), frag, style: meta.style, text };
 }
 
@@ -1207,7 +1196,7 @@ function buildModel(){
       const title = c.name ? plainHtml(c.name) : esc(W.chapter(c.label));
       return { ...c, title, titleText: textOf(title) };
     }
-    const p = parseDoc(c.text, c.path, { forcedTitle: c.name, firstLineTitle: !c.name, fallbackTitle: W.chapter(c.label) });
+    const p = parseDoc(c.text, c.path, { firstLineTitle: !c.name, fallbackTitle: c.name || W.chapter(c.label) });
     applyImages(p.frag, c.images); markDropcap(p.frag);
     return { ...c, title: p.title, titleText: p.titleText, subtitle: p.subtitle, author: p.author, frag: p.frag };
   });

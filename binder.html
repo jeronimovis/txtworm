@@ -203,7 +203,7 @@ body.drop::after{content:attr(data-drop);position:fixed;inset:12px;border:2px da
   </div>
   <span class="spacer"></span>
   <button class="btn hide-sm" id="addBtn" data-tip="addFilesTip"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="addFiles">Add files</span></button>
-  <button class="btn" id="newBtn" data-t="newBook" data-tip="newTip">New</button>
+  <button class="btn" id="newBtn" data-t="newBook" data-tip="newTip">New book</button>
   <button class="btn icon" id="langBtn" data-tip="language"><span class="sc">en</span></button>
   <button class="btn icon" id="themeBtn" data-tip="theme"></button>
   <button class="btn primary" id="dlBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="download">Download zip</span></button>
@@ -309,7 +309,7 @@ const plural = (n, one, many) => n === 1 ? one : many.replace("#", n);
 const UI = {
   en: {
     brandSub:"Binder", modeBook:"Book", modeSingle:"Single story", tabEdit:"Edit", tabPreview:"Preview",
-    addFiles:"Add files", addFilesTip:"Add stories, pictures or index.html", newBook:"New", newTip:"Start a new book",
+    addFiles:"Add files", addFilesTip:"Add stories, pictures or index.html", newBook:"New book", newTip:"Start a new book",
     newConfirm:"Start a new book? Everything here will be cleared (the reader's index.html stays).",
     download:"Download zip", theme:"Light / dark", language:"Language",
     secBook:"Book", secStory:"Story", lTitle:"Title", lSubtitle:"Subtitle", lAuthor:"Author", lStyle:"Style", lCover:"Cover", lText:"Text",
@@ -356,7 +356,7 @@ const UI = {
   },
   es: {
     brandSub:"Binder", modeBook:"Libro", modeSingle:"Un solo cuento", tabEdit:"Editar", tabPreview:"Vista previa",
-    addFiles:"Agregar archivos", addFilesTip:"Agregar cuentos, imágenes o index.html", newBook:"Nuevo", newTip:"Empezar un libro nuevo",
+    addFiles:"Agregar archivos", addFilesTip:"Agregar cuentos, imágenes o index.html", newBook:"Libro nuevo", newTip:"Empezar un libro nuevo",
     newConfirm:"¿Empezar un libro nuevo? Se borra todo lo que hay aquí (el index.html del lector se queda).",
     download:"Descargar zip", theme:"Claro / oscuro", language:"Idioma",
     secBook:"Libro", secStory:"Cuento", lTitle:"Título", lSubtitle:"Subtítulo", lAuthor:"Autor", lStyle:"Estilo", lCover:"Tapa", lText:"Texto",
@@ -1210,7 +1210,22 @@ addEventListener("drop", async e => { if (!hasFiles(e)) return; e.preventDefault
   loaded = true;
   applyStatic(); fillFields(); renderLists();
   setupFrame();
+  await readerFromSite();
 })();
+
+/* Online, the reader is the index.html next to this page: always the latest one. */
+async function readerFromSite(){
+  if (!/^https?:$/.test(location.protocol)) return;
+  try{
+    const r = await fetch("index.html", { cache: "no-cache" });
+    if (!r.ok) return;
+    const html = await r.text();
+    if (!/TXTworm/.test(html) || !/<html/i.test(html)) return;
+    if (reader && reader.html === html) return;
+    reader = { html, hooks: html.includes("txtworm:open") };
+    setupFrame(); renderReader(); refresh(); scheduleSave();
+  }catch{}
+}
 })();
 </script>
 </body>

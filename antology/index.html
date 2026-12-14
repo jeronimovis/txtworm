@@ -925,15 +925,9 @@ function parseDoc(raw, name, o = {}){
       author = take().innerHTML.replace(/^\s*(by|por)\s+/i,"");
     }
   }
-  // A chapter named in the contents list: if the file's first lines were not that same title, give them back.
-  if (o.forcedTitle){
-    if (from === "doc" && !norm(textOf(title)).includes(norm(o.forcedTitle))){
-      for (let k = taken.length - 1; k >= 0; k--) frag.prepend(taken[k]);
-      subtitle = meta.subtitle ? plainHtml(meta.subtitle) : null;
-      author = meta.author ? plainHtml(meta.author) : null;
-    }
-    title = plainHtml(o.forcedTitle);
-  }
+  // A chapter named in the contents list: the file's own title always wins;
+  // the name in the contents list is used only when the file has no title of its own.
+  if (o.forcedTitle && !title) title = plainHtml(o.forcedTitle);
   if (!title) title = esc(o.fallbackTitle || prettyName(name) || T().untitled);
   return { title, subtitle, author, titleText: textOf(title), frag, style: meta.style, text };
 }

@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TXTworm Binder</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22%3E%3Crect x=%228%22 y=%228%22 width=%22496%22 height=%22496%22 rx=%22104%22 fill=%22%23fffdf8%22 stroke=%22%23e4dccd%22 stroke-width=%228%22/%3E%3Cpath d=%22M196.208 93.20000000000005Q160.096 93.20000000000005 134.93599999999998 117.17600000000004Q109.77599999999998 141.15200000000004 94.976 184.96000000000004Q94.38399999999999 186.736 91.42399999999999 186.44Q88.464 186.144 88.464 184.368Q89.648 176.08000000000004 90.832 160.98400000000004Q92.01599999999999 145.88800000000003 93.496 128.12800000000001Q94.976 110.368 95.864 93.792Q96.752 77.21600000000001 96.752 66.56Q96.752 63.60000000000002 100.00799999999998 63.60000000000002Q103.26399999999998 63.60000000000002 103.26399999999998 66.56Q103.26399999999998 72.48000000000002 109.47999999999999 75.14400000000003Q115.696 77.80800000000005 123.688 78.69600000000003Q131.68 79.584 137.00799999999998 79.584Q187.92 81.36000000000001 255.99999999999997 81.36000000000001Q297.43999999999994 81.36000000000001 322.304 80.47200000000001Q347.16799999999995 79.584 370.256 79.584Q391.568 79.584 402.52 76.92000000000002Q413.472 74.25600000000003 416.43199999999996 64.78400000000005Q417.024 62.416 420.28 62.416Q423.536 62.416 423.536 64.78400000000005Q422.352 74.25600000000003 421.46399999999994 91.12800000000001Q420.57599999999996 108.0 419.688 126.648Q418.79999999999995 145.296 418.20799999999997 160.984Q417.616 176.67200000000003 417.616 184.368Q417.616 186.144 414.65599999999995 186.144Q411.69599999999997 186.144 411.104 184.368Q402.224 137.60000000000002 377.65599999999995 115.40000000000003Q353.08799999999997 93.20000000000005 318.15999999999997 93.20000000000005Q306.32 93.20000000000005 300.104 96.45600000000005Q293.888 99.71200000000005 291.816 107.40800000000004Q289.74399999999997 115.10400000000004 289.74399999999997 128.72000000000003V401.632Q289.74399999999997 418.8 293.29599999999994 427.68Q296.84799999999996 436.56 307.20799999999997 439.52Q317.568 442.48 338.88 442.48Q340.656 442.48 340.656 446.03200000000004Q340.656 449.584 338.88 449.584Q322.304 449.584 301.58399999999995 448.99199999999996Q280.864 448.4 255.99999999999997 448.4Q232.32 448.4 211.6 448.99199999999996Q190.88 449.584 173.712 449.584Q171.93599999999998 449.584 171.93599999999998 446.03200000000004Q171.93599999999998 442.48 173.712 442.48Q194.432 442.48 205.08799999999997 439.52Q215.74399999999997 436.56 219.59199999999998 427.68Q223.44 418.8 223.44 401.632V127.536Q223.44 114.512 221.368 107.11200000000002Q219.296 99.71200000000005 213.37599999999998 96.45600000000005Q207.456 93.20000000000005 196.208 93.20000000000005Z%22 fill=%22%238a2e1e%22/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&family=Libre+Franklin:wght@400;500;600;700&display=swap">
+<style>
+/* =====================================================================
+   TXTworm Binder
+   Puts stories, covers and pictures together as a TXTworm book and
+   downloads them as a zip, named the way TXTworm's index.html expects.
+   ===================================================================== */
+:root{
+  --bg:#eee8de; --paper:#faf7f2; --ink:#1a1714; --muted:#6b6157; --rule:#e3d9ca; --accent:#b3401f;
+  --field:#fffdf9; --chrome:rgba(250,247,242,.96); --hover:rgba(26,23,20,.06);
+  --serif:"Source Serif 4",Georgia,serif; --display:"Fraunces",Georgia,serif;
+  --sans:"Libre Franklin",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  color-scheme:light;
+}
+:root[data-theme=dark]{
+  --bg:#120f0d; --paper:#1b1714; --ink:#f3ece2; --muted:#b3a796; --rule:#352d26; --accent:#f08c63;
+  --field:#221d19; --chrome:rgba(27,23,20,.96); --hover:rgba(243,236,226,.07);
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--serif);font-size:16px;
+  display:flex;flex-direction:column;overflow:hidden;transition:background .3s,color .3s}
+[hidden]{display:none!important}
+button,input,select,textarea{font:inherit;color:inherit}
+svg.i{width:17px;height:17px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round;flex:none}
+
+/* ---------- Top bar ---------- */
+.top{flex:none;display:flex;align-items:center;gap:8px;padding:10px 16px;border-bottom:1px solid var(--ink);
+  font-family:var(--sans);background:var(--paper)}
+.brand{display:flex;align-items:center;gap:9px;margin-right:6px;white-space:nowrap}
+.brand img{width:30px;height:30px;display:block}
+.brand b{font-family:var(--display);font-weight:600;font-size:21px;letter-spacing:-.02em;line-height:1}
+.brand b .sc{font-variant:small-caps;letter-spacing:.02em}
+.brand i{font-family:var(--display);font-weight:400;font-size:21px;color:var(--accent);line-height:1}
+.spacer{flex:1}
+.btn{appearance:none;border:1px solid var(--rule);background:none;height:34px;padding:0 14px;border-radius:999px;cursor:pointer;
+  font-family:var(--sans);font-size:14px;font-weight:500;display:inline-flex;align-items:center;justify-content:center;gap:7px;white-space:nowrap}
+.btn:hover{background:var(--hover)}
+.btn.primary{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.btn.primary:hover{background:var(--accent);border-color:var(--accent)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn:disabled:hover{background:none}
+.btn.primary:disabled:hover{background:var(--ink);border-color:var(--ink)}
+.btn.icon{width:34px;padding:0;border-color:transparent}
+.btn.sm{height:30px;font-size:13px;padding:0 12px}
+.btn .sc{font-variant:small-caps;letter-spacing:.06em;font-weight:600}
+.seg{display:inline-flex;border:1px solid var(--rule);border-radius:999px;padding:2px}
+.seg button{appearance:none;border:0;background:none;height:28px;padding:0 12px;border-radius:999px;cursor:pointer;
+  font-family:var(--sans);font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.tabs{display:none}
+
+/* ---------- Two panes ---------- */
+.work{flex:1;min-height:0;display:grid;grid-template-columns:minmax(380px,600px) 1fr}
+.pane{min-height:0;overflow:auto}
+#editPane{border-right:1px solid var(--rule);padding:4px 28px 80px}
+#previewPane{background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.pv-bar{flex:none;display:flex;align-items:center;gap:8px;padding:6px 10px 6px 16px;border-bottom:1px solid var(--rule);
+  font-family:var(--sans);font-size:11px;letter-spacing:.16em;text-transform:uppercase;font-weight:600;color:var(--muted);background:var(--paper)}
+.pv-body{flex:1;position:relative;min-height:0}
+.pv-body iframe{position:absolute;inset:0;width:100%;height:100%;border:0;background:var(--bg)}
+.pv-msg{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:2rem}
+.pv-msg p{max-width:24em;margin:0;color:var(--muted);font-style:italic;font-size:1.12rem;line-height:1.5}
+
+/* ---------- Sections ---------- */
+.sec{margin-top:28px;border-top:3px double var(--ink);padding-top:12px}
+.sec:first-child{margin-top:20px}
+.sec h2{font-family:var(--display);font-weight:600;font-size:1.6rem;letter-spacing:-.025em;line-height:1.1;margin:0 0 14px;
+  display:flex;align-items:baseline;gap:10px}
+.sec h2 .count{font-family:var(--sans);font-size:12px;font-weight:700;color:var(--accent);letter-spacing:.1em}
+.lbl{display:block;font-family:var(--sans);font-size:11px;font-weight:600;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin:0 0 5px}
+.field{margin-bottom:14px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+input[type=text],select,textarea{width:100%;background:var(--field);border:1px solid var(--rule);border-radius:4px;padding:8px 10px;outline:none;transition:border-color .15s}
+input[type=text]:focus,select:focus,textarea:focus{border-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:.75;font-style:italic}
+.title-in{font-family:var(--display)!important;font-size:1.3rem!important;font-weight:600;letter-spacing:-.015em}
+textarea.text{min-height:18em;resize:vertical;line-height:1.6;font-size:15.5px;font-family:var(--serif);display:block}
+.hint{font-size:.88rem;color:var(--muted);font-style:italic;line-height:1.45;margin:6px 0 0}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px}
+.linkbtn{appearance:none;border:0;background:none;padding:0;cursor:pointer;font-family:var(--sans);font-size:13px;font-weight:600;
+  color:var(--accent);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px}
+.linkbtn.quiet{color:var(--muted)}
+.actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+
+/* ---------- Covers ---------- */
+.cover{display:flex;gap:14px;align-items:center}
+.tile{appearance:none;flex:none;width:74px;height:105px;border:1px dashed var(--muted);border-radius:3px;display:flex;align-items:center;justify-content:center;
+  cursor:pointer;color:var(--muted);background:var(--field);overflow:hidden;padding:0;font-family:var(--sans);font-size:24px;font-weight:300}
+.tile img{width:100%;height:100%;object-fit:cover;display:block}
+.tile.has{border-style:solid;border-color:var(--rule)}
+.tile.over,.zone.over{border-color:var(--accent);border-style:solid;background:color-mix(in srgb,var(--accent) 8%,var(--field))}
+.cover .acts{display:flex;flex-direction:column;gap:5px;align-items:flex-start;min-width:0}
+.cover .nm{font-family:var(--sans);font-size:13px;font-weight:600;word-break:break-all}
+.cover .acts .row{display:flex;gap:14px}
+.badge{display:inline-block;font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;
+  color:var(--accent);border:1px solid currentColor;border-radius:3px;padding:1px 5px;margin-left:6px;vertical-align:1px}
+
+/* ---------- Stories ---------- */
+.stories{list-style:none;margin:0;padding:0}
+.story{border-top:1px solid var(--rule)}
+.story:last-child{border-bottom:1px solid var(--rule)}
+.s-head{display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+.s-grip{cursor:grab;color:var(--muted);display:flex;padding:4px 0;touch-action:none}
+.s-num{font-family:var(--display);font-style:italic;font-size:1.55rem;color:var(--accent);min-width:1.5em;line-height:1;font-feature-settings:"lnum"}
+.s-thumb{width:26px;height:37px;object-fit:cover;border-radius:2px;flex:none;border:1px solid var(--rule)}
+.s-main{flex:1;min-width:0}
+.s-title{font-family:var(--display);font-weight:600;font-size:1.08rem;letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-title.empty{color:var(--muted);font-style:italic;font-weight:400}
+.s-meta{font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.s-btns{display:flex;gap:1px;flex:none}
+.mini{appearance:none;border:0;background:none;width:30px;height:30px;border-radius:999px;cursor:pointer;color:var(--muted);
+  display:inline-flex;align-items:center;justify-content:center;padding:0}
+.mini:hover{background:var(--hover);color:var(--ink)}
+.mini:disabled{opacity:.25;cursor:default;background:none}
+.mini svg.i{width:16px;height:16px}
+.chev svg{transition:transform .2s}
+.story.open .chev svg{transform:rotate(180deg)}
+.s-body{padding:4px 0 22px 0}
+.story.dragging{opacity:.35}
+.story.drop-before{box-shadow:inset 0 3px 0 var(--accent)}
+.story.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
+.s-foot{display:flex;justify-content:flex-end;margin-top:12px}
+.empty-note{color:var(--muted);font-style:italic;line-height:1.5;margin:0 0 4px}
+
+/* ---------- Pictures ---------- */
+.pics{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:14px;margin-bottom:12px}
+.pic{font-family:var(--sans);font-size:12px;min-width:0}
+.pic .im{aspect-ratio:1;background:var(--field);border:1px solid var(--rule);border-radius:3px;display:flex;align-items:center;justify-content:center;overflow:hidden}
+.pic .im img{max-width:100%;max-height:100%;display:block}
+.pic .nm{font-weight:600;margin-top:6px;word-break:break-all;line-height:1.3}
+.pic .us{color:var(--muted);margin-top:2px}
+.pic .us.warn{color:var(--accent)}
+.pic .pa{display:flex;gap:12px;margin-top:4px}
+.pic .pa .linkbtn{font-size:12px}
+.zone{border:1px dashed var(--muted);border-radius:4px;padding:14px;text-align:center;color:var(--muted);font-style:italic;cursor:pointer;width:100%;background:none;line-height:1.45}
+
+/* ---------- Reader, checks, zip ---------- */
+.status{display:flex;gap:10px;align-items:flex-start;line-height:1.5}
+.status .dot{flex:none;width:10px;height:10px;border-radius:50%;margin-top:.5em;background:var(--muted)}
+.status.ok .dot{background:#4f8a5b}
+.status.warn .dot{background:var(--accent)}
+.checks{list-style:none;margin:0;padding:0}
+.checks li{position:relative;padding:5px 0 5px 24px;line-height:1.45}
+.checks li::before{content:"!";position:absolute;left:0;top:.42em;width:16px;height:16px;border-radius:50%;background:var(--accent);color:var(--paper);
+  font-family:var(--sans);font-size:11px;font-weight:700;display:flex;align-items:center;justify-content:center}
+.checks li.ok::before{content:"✓";background:#4f8a5b}
+.ziplist{font-family:var(--mono);font-size:12.5px;line-height:1.75;background:var(--field);border:1px solid var(--rule);border-radius:4px;
+  padding:10px 14px;margin:0;overflow:auto;white-space:pre}
+.ziplist .sz{color:var(--muted)}
+.ziplist .miss{color:var(--accent)}
+.saved{font-family:var(--sans);font-size:12px;color:var(--muted);margin-top:28px}
+
+/* ---------- Picture menu, toast, drop ---------- */
+.pop{position:fixed;z-index:40;width:280px;max-height:50vh;overflow:auto;background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--rule);border-radius:10px;box-shadow:0 10px 30px rgba(0,0,0,.15);padding:5px;font-family:var(--sans);font-size:13px}
+.pop button{appearance:none;border:0;background:none;width:100%;display:flex;align-items:center;gap:10px;padding:6px 8px;border-radius:6px;cursor:pointer;text-align:left}
+.pop button:hover{background:var(--hover)}
+.pop img{width:34px;height:34px;object-fit:cover;border-radius:3px;flex:none;border:1px solid var(--rule)}
+.pop .add{color:var(--accent);font-weight:600}
+.pop .add span.plus{width:34px;height:34px;flex:none;display:flex;align-items:center;justify-content:center;font-size:20px;border:1px dashed currentColor;border-radius:3px}
+.pop p{margin:6px 8px;color:var(--muted);font-style:italic;font-family:var(--serif);font-size:14px}
+.toast{position:fixed;left:50%;bottom:22px;transform:translate(-50%,20px);opacity:0;z-index:60;background:var(--ink);color:var(--paper);
+  font-family:var(--sans);font-size:14px;padding:10px 18px;border-radius:999px;transition:opacity .25s,transform .25s;pointer-events:none;max-width:calc(100vw - 32px)}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+body.drop::after{content:attr(data-drop);position:fixed;inset:12px;border:2px dashed var(--accent);border-radius:14px;display:flex;align-items:center;justify-content:center;
+  font-family:var(--display);font-size:2.2rem;color:var(--accent);background:color-mix(in srgb,var(--paper) 86%,transparent);z-index:50;pointer-events:none}
+
+/* ---------- Narrow screens: one pane at a time ---------- */
+@media (max-width:900px){
+  .top{flex-wrap:wrap;row-gap:8px}
+  .tabs{display:inline-flex}
+  .work{grid-template-columns:1fr}
+  body[data-tab=edit] #previewPane,body[data-tab=preview] #editPane{display:none}
+  #editPane{border-right:0;padding:0 16px 80px}
+  .hide-sm{display:none}
+}
+@media (max-width:480px){ .row2{grid-template-columns:1fr} .brand i{display:none} }
+</style>
+</head>
+<body data-tab="edit">
+
+<header class="top">
+  <div class="brand"><img src="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22 width=%22512%22 height=%22512%22%3E%3Crect x=%228%22 y=%228%22 width=%22496%22 height=%22496%22 rx=%22104%22 fill=%22%23fffdf8%22 stroke=%22%23e4dccd%22 stroke-width=%228%22/%3E%3Cpath d=%22M196.208 93.20000000000005Q160.096 93.20000000000005 134.93599999999998 117.17600000000004Q109.77599999999998 141.15200000000004 94.976 184.96000000000004Q94.38399999999999 186.736 91.42399999999999 186.44Q88.464 186.144 88.464 184.368Q89.648 176.08000000000004 90.832 160.98400000000004Q92.01599999999999 145.88800000000003 93.496 128.12800000000001Q94.976 110.368 95.864 93.792Q96.752 77.21600000000001 96.752 66.56Q96.752 63.60000000000002 100.00799999999998 63.60000000000002Q103.26399999999998 63.60000000000002 103.26399999999998 66.56Q103.26399999999998 72.48000000000002 109.47999999999999 75.14400000000003Q115.696 77.80800000000005 123.688 78.69600000000003Q131.68 79.584 137.00799999999998 79.584Q187.92 81.36000000000001 255.99999999999997 81.36000000000001Q297.43999999999994 81.36000000000001 322.304 80.47200000000001Q347.16799999999995 79.584 370.256 79.584Q391.568 79.584 402.52 76.92000000000002Q413.472 74.25600000000003 416.43199999999996 64.78400000000005Q417.024 62.416 420.28 62.416Q423.536 62.416 423.536 64.78400000000005Q422.352 74.25600000000003 421.46399999999994 91.12800000000001Q420.57599999999996 108.0 419.688 126.648Q418.79999999999995 145.296 418.20799999999997 160.984Q417.616 176.67200000000003 417.616 184.368Q417.616 186.144 414.65599999999995 186.144Q411.69599999999997 186.144 411.104 184.368Q402.224 137.60000000000002 377.65599999999995 115.40000000000003Q353.08799999999997 93.20000000000005 318.15999999999997 93.20000000000005Q306.32 93.20000000000005 300.104 96.45600000000005Q293.888 99.71200000000005 291.816 107.40800000000004Q289.74399999999997 115.10400000000004 289.74399999999997 128.72000000000003V401.632Q289.74399999999997 418.8 293.29599999999994 427.68Q296.84799999999996 436.56 307.20799999999997 439.52Q317.568 442.48 338.88 442.48Q340.656 442.48 340.656 446.03200000000004Q340.656 449.584 338.88 449.584Q322.304 449.584 301.58399999999995 448.99199999999996Q280.864 448.4 255.99999999999997 448.4Q232.32 448.4 211.6 448.99199999999996Q190.88 449.584 173.712 449.584Q171.93599999999998 449.584 171.93599999999998 446.03200000000004Q171.93599999999998 442.48 173.712 442.48Q194.432 442.48 205.08799999999997 439.52Q215.74399999999997 436.56 219.59199999999998 427.68Q223.44 418.8 223.44 401.632V127.536Q223.44 114.512 221.368 107.11200000000002Q219.296 99.71200000000005 213.37599999999998 96.45600000000005Q207.456 93.20000000000005 196.208 93.20000000000005Z%22 fill=%22%238a2e1e%22/%3E%3C/svg%3E" alt=""><b><span class="sc">txt</span>Worm</b><i data-t="brandSub">Binder</i></div>
+  <div class="seg" role="group" aria-label="Mode">
+    <button id="modeBook" data-t="modeBook">Book</button>
+    <button id="modeSingle" data-t="modeSingle">Single story</button>
+  </div>
+  <div class="seg tabs" role="group" aria-label="View">
+    <button id="tabEdit" data-t="tabEdit">Edit</button>
+    <button id="tabPreview" data-t="tabPreview">Preview</button>
+  </div>
+  <span class="spacer"></span>
+  <button class="btn hide-sm" id="addBtn" data-tip="addFilesTip"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="addFiles">Add files</span></button>
+  <button class="btn" id="newBtn" data-t="newBook" data-tip="newTip">New</button>
+  <button class="btn icon" id="langBtn" data-tip="language"><span class="sc">en</span></button>
+  <button class="btn icon" id="themeBtn" data-tip="theme"></button>
+  <button class="btn primary" id="dlBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="download">Download zip</span></button>
+</header>
+
+<div class="work">
+  <main class="pane" id="editPane">
+
+    <section class="sec" id="secBook">
+      <h2 id="bookHeading" data-t="secBook">Book</h2>
+      <div class="field"><label class="lbl" for="fTitle" data-t="lTitle">Title</label>
+        <input type="text" id="fTitle" class="title-in" data-ph="phBookTitle" autocomplete="off"></div>
+      <div class="row2">
+        <div class="field"><label class="lbl" for="fSub" data-t="lSubtitle">Subtitle</label>
+          <input type="text" id="fSub" data-ph="phOptional" autocomplete="off"></div>
+        <div class="field"><label class="lbl" for="fAuthor" data-t="lAuthor">Author</label>
+          <input type="text" id="fAuthor" data-ph="phOptional" autocomplete="off"></div>
+      </div>
+      <div class="row2">
+        <div class="field"><span class="lbl" data-t="lCover">Cover</span><div id="bookCover"></div></div>
+        <div class="field"><label class="lbl" for="fStyle" data-t="lStyle">Style</label><select id="fStyle"></select></div>
+      </div>
+    </section>
+
+    <section class="sec" id="secStories">
+      <h2><span data-t="secStories">Stories</span><span class="count" id="storyCount"></span></h2>
+      <p class="empty-note" id="noStories" data-t="noStories"></p>
+      <ul class="stories" id="storyList"></ul>
+      <div class="actions">
+        <button class="btn sm" id="newStoryBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="newStory">New story</span></button>
+        <button class="btn sm" id="addTextsBtn" data-t="addTexts">Add text files</button>
+        <button class="btn sm" id="folderBtn" data-t="openFolder">Open a folder</button>
+      </div>
+    </section>
+
+    <section class="sec" id="secText" hidden>
+      <h2 data-t="lText">Text</h2>
+      <div class="tools" id="singleTools"></div>
+      <textarea class="text" id="singleText" data-ph="phText" spellcheck="true"></textarea>
+      <p class="hint" data-t="textHint"></p>
+      <div class="actions"><button class="btn sm" id="singleOpenBtn" data-t="addTexts">Add text files</button></div>
+    </section>
+
+    <section class="sec" id="secPics">
+      <h2><span data-t="secPics">Pictures</span><span class="count" id="picCount"></span></h2>
+      <div class="pics" id="picGrid"></div>
+      <button class="zone" id="picZone" data-t="addPics">Add pictures</button>
+      <p class="hint" data-t="picsHint"></p>
+    </section>
+
+    <section class="sec" id="secReader">
+      <h2 data-t="secReader">Reader</h2>
+      <div class="status" id="readerStatus"><span class="dot"></span><span id="readerText"></span></div>
+      <div class="actions"><button class="btn sm" id="readerBtn"></button><button class="linkbtn quiet" id="readerRemove" data-t="remove" hidden>Remove</button></div>
+    </section>
+
+    <section class="sec">
+      <h2 data-t="secCheck">Before you download</h2>
+      <ul class="checks" id="checks"></ul>
+    </section>
+
+    <section class="sec">
+      <h2 data-t="secZip">In the zip</h2>
+      <pre class="ziplist" id="zipList"></pre>
+      <p class="hint" data-t="zipHint"></p>
+      <div class="actions"><button class="btn primary" id="dlBtn2"><svg class="i" viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg><span data-t="download">Download zip</span></button></div>
+      <p class="saved" id="savedNote"></p>
+    </section>
+  </main>
+
+  <aside class="pane" id="previewPane">
+    <div class="pv-bar"><span data-t="preview">Preview</span><span class="spacer"></span>
+      <button class="btn icon" id="refreshBtn" data-tip="refresh"><svg class="i" viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7M20 5v6h-6"/></svg></button></div>
+    <div class="pv-body" id="pvBody">
+      <div class="pv-msg" id="pvMsg"><p id="pvMsgText"></p><button class="btn sm" id="pvReaderBtn" hidden></button></div>
+    </div>
+  </aside>
+</div>
+
+<div class="pop" id="picMenu" hidden></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<input type="file" id="inFiles" multiple accept=".md,.markdown,.txt,.text,.html,.htm,image/*" hidden>
+<input type="file" id="inFolder" webkitdirectory directory multiple hidden>
+<input type="file" id="inImage" accept="image/*" hidden>
+<input type="file" id="inReader" accept=".html,.htm,text/html" hidden>
+
+<script>
+(() => {
+"use strict";
+
+const $ = (s, r = document) => r.querySelector(s);
+const root = document.documentElement;
+const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const uid = () => Math.random().toString(36).slice(2, 10);
+const pad = (i, w = 2) => String(i).padStart(w, "0");
+
+/* =====================================================================
+   WORDS (English, Spanish)
+   ===================================================================== */
+const plural = (n, one, many) => n === 1 ? one : many.replace("#", n);
+const UI = {
+  en: {
+    brandSub:"Binder", modeBook:"Book", modeSingle:"Single story", tabEdit:"Edit", tabPreview:"Preview",
+    addFiles:"Add files", addFilesTip:"Add stories, pictures or index.html", newBook:"New", newTip:"Start a new book",
+    newConfirm:"Start a new book? Everything here will be cleared (the reader's index.html stays).",
+    download:"Download zip", theme:"Light / dark", language:"Language",
+    secBook:"Book", secStory:"Story", lTitle:"Title", lSubtitle:"Subtitle", lAuthor:"Author", lStyle:"Style", lCover:"Cover", lText:"Text",
+    phBookTitle:"Book title", phSingleTitle:"Story title", phStoryTitle:"Story title", phOptional:"Optional",
+    styleDefault:"Reader's choice",
+    styles:{ book:"Book", academic:"Academic", editorial:"Editorial", concrete:"Concrete", modern:"Modern" },
+    coverAdd:"Choose an image", coverChange:"Change", remove:"Remove",
+    coverHint:"Drop an image here.", fullPage:"Full page", fullPageTip:"Shaped like an A5 page: it fills the whole page",
+    secStories:"Stories", newStory:"New story", addTexts:"Add text files", openFolder:"Open a folder",
+    noStories:"No stories yet. Drop .md or .txt files anywhere on this page, open a folder, or start a new one.",
+    phText:"Write or paste the story here. One paragraph per line.",
+    textHint:"One paragraph per line · *italics* · **bold** · ## heading · --- scene break · [picture.png \"Caption\"] on a line of its own.",
+    insertPic:"Insert picture", sceneBreak:"Scene break", removeStory:"Remove story",
+    removeStoryQ: n => `Remove “${n}”? Its text will be lost.`,
+    moveUp:"Move up", moveDown:"Move down", openClose:"Open / close", drag:"Drag to reorder",
+    words: n => plural(n, "1 word", "# words"),
+    secPics:"Pictures", addPics:"Add pictures, or drop them here",
+    picsHint:"Put a picture in a story with Insert picture. One used in a single story goes in that story's folder; one used in several goes next to index.html. Pictures shaped like an A5 page fill a whole page.",
+    usedIn: s => "In " + s, used:"In the text", unused:"Not used", rename:"Rename",
+    renameQ:"New name for the picture:", removePicQ: n => `Remove ${n}? The stories that show it will say it's missing.`,
+    noPicsMenu:"No pictures yet.", newPic:"Add a picture…",
+    secReader:"Reader",
+    readerNone:"Add TXTworm's index.html. It runs the preview and goes in the zip, so the folder opens as a book as soon as it's online.",
+    readerOk:"TXTworm's index.html is ready. It runs the preview and goes in the zip.",
+    readerOld:"This index.html is an older TXTworm. It goes in the zip, but it can't show the preview: add the latest one.",
+    chooseReader:"Choose index.html", replaceReader:"Replace index.html", notReader:"That file isn't TXTworm's index.html.",
+    secCheck:"Before you download", allGood:"Everything is in place.",
+    cNoTitle:"The book has no title.", cNoTitleS:"The story has no title.", cNoStories:"There are no stories yet.",
+    cNoStoryTitle: n => `Story ${n} has no title.`, cEmpty: n => `“${n}” has no text.`, cNoText:"The story has no text yet.",
+    cSingleMany: n => `Single story uses only the first story. ${plural(n, "The other one stays", "The other # stay")} here but ${n === 1 ? "isn't" : "aren't"} in the zip.`,
+    cMissingPic: (s, p) => `“${s}” shows a picture that isn't here: ${p}`,
+    cUnused: n => plural(n, "1 picture isn't used in any story, so it's left out of the zip.", "# pictures aren't used in any story, so they're left out of the zip."),
+    cNoReader:"There's no index.html: add it, or the folder won't open as a book online.",
+    secZip:"In the zip", zipMissing:"← add TXTworm's index.html",
+    zipHint:"Unzip it and upload the folder as it is. The .nojekyll file keeps GitHub Pages from changing the .md files.",
+    preview:"Preview", refresh:"Refresh the preview",
+    pvNeedReader:"Add TXTworm's index.html to see the book here.", pvOld:"This index.html is too old to show a preview. Add the latest TXTworm.",
+    pvEmpty:"Add a story to see the book here.",
+    dropHere:"Drop to add", saved:"Saved in this browser.",
+    notSaved:"This browser can't keep your work: download the zip before you close the page.",
+    added: list => "Added " + list.join(", "), nStories: n => plural(n, "1 story", "# stories"), nPics: n => plural(n, "1 picture", "# pictures"),
+    nothingAdded:"Nothing to add there: only .md, .txt, pictures and index.html.",
+    untitled:"Untitled", storyN: n => "Story " + n, by:"By",
+  },
+  es: {
+    brandSub:"Binder", modeBook:"Libro", modeSingle:"Un solo cuento", tabEdit:"Editar", tabPreview:"Vista previa",
+    addFiles:"Agregar archivos", addFilesTip:"Agregar cuentos, imágenes o index.html", newBook:"Nuevo", newTip:"Empezar un libro nuevo",
+    newConfirm:"¿Empezar un libro nuevo? Se borra todo lo que hay aquí (el index.html del lector se queda).",
+    download:"Descargar zip", theme:"Claro / oscuro", language:"Idioma",
+    secBook:"Libro", secStory:"Cuento", lTitle:"Título", lSubtitle:"Subtítulo", lAuthor:"Autor", lStyle:"Estilo", lCover:"Tapa", lText:"Texto",
+    phBookTitle:"Título del libro", phSingleTitle:"Título del cuento", phStoryTitle:"Título del cuento", phOptional:"Opcional",
+    styleDefault:"El que elija el lector",
+    styles:{ book:"Libro", academic:"Académico", editorial:"Editorial", concrete:"Hormigón", modern:"Moderno" },
+    coverAdd:"Elegir una imagen", coverChange:"Cambiar", remove:"Quitar",
+    coverHint:"Suelta una imagen aquí.", fullPage:"Página entera", fullPageTip:"Tiene forma de página A5: ocupa la página entera",
+    secStories:"Cuentos", newStory:"Cuento nuevo", addTexts:"Agregar textos", openFolder:"Abrir una carpeta",
+    noStories:"Todavía no hay cuentos. Suelta archivos .md o .txt en cualquier parte de la página, abre una carpeta o empieza uno nuevo.",
+    phText:"Escribe o pega el cuento aquí. Un párrafo por línea.",
+    textHint:"Un párrafo por línea · *cursiva* · **negrita** · ## subtítulo · --- cambio de escena · [imagen.png \"Epígrafe\"] sola en una línea.",
+    insertPic:"Insertar imagen", sceneBreak:"Cambio de escena", removeStory:"Quitar cuento",
+    removeStoryQ: n => `¿Quitar «${n}»? Se pierde su texto.`,
+    moveUp:"Subir", moveDown:"Bajar", openClose:"Abrir / cerrar", drag:"Arrastra para cambiar el orden",
+    words: n => plural(n, "1 palabra", "# palabras"),
+    secPics:"Imágenes", addPics:"Agregar imágenes, o soltarlas aquí",
+    picsHint:"Las imágenes entran en un cuento con Insertar imagen. Una que usa un solo cuento va en la carpeta de ese cuento; una que usan varios va junto a index.html. Las que tienen forma de página A5 ocupan una página entera.",
+    usedIn: s => "En " + s, used:"En el texto", unused:"Sin usar", rename:"Renombrar",
+    renameQ:"Nuevo nombre de la imagen:", removePicQ: n => `¿Quitar ${n}? Los cuentos que la muestran dirán que falta.`,
+    noPicsMenu:"Todavía no hay imágenes.", newPic:"Agregar una imagen…",
+    secReader:"Lector",
+    readerNone:"Agrega el index.html de TXTworm. Muestra la vista previa y va en el zip, así la carpeta se abre como libro apenas está en línea.",
+    readerOk:"El index.html de TXTworm está listo. Muestra la vista previa y va en el zip.",
+    readerOld:"Este index.html es un TXTworm anterior. Va en el zip, pero no puede mostrar la vista previa: agrega el más reciente.",
+    chooseReader:"Elegir index.html", replaceReader:"Cambiar index.html", notReader:"Ese archivo no es el index.html de TXTworm.",
+    secCheck:"Antes de descargar", allGood:"Está todo en orden.",
+    cNoTitle:"El libro no tiene título.", cNoTitleS:"El cuento no tiene título.", cNoStories:"Todavía no hay cuentos.",
+    cNoStoryTitle: n => `El cuento ${n} no tiene título.`, cEmpty: n => `«${n}» no tiene texto.`, cNoText:"El cuento todavía no tiene texto.",
+    cSingleMany: n => `Un solo cuento usa solo el primero. ${plural(n, "El otro queda", "Los otros # quedan")} aquí, pero no ${n === 1 ? "va" : "van"} en el zip.`,
+    cMissingPic: (s, p) => `«${s}» muestra una imagen que no está: ${p}`,
+    cUnused: n => plural(n, "1 imagen no se usa en ningún cuento, así que queda fuera del zip.", "# imágenes no se usan en ningún cuento, así que quedan fuera del zip."),
+    cNoReader:"Falta el index.html: agrégalo, o la carpeta no se abrirá como libro en línea.",
+    secZip:"En el zip", zipMissing:"← agrega el index.html de TXTworm",
+    zipHint:"Descomprímelo y sube la carpeta tal cual. El archivo .nojekyll evita que GitHub Pages cambie los .md.",
+    preview:"Vista previa", refresh:"Actualizar la vista previa",
+    pvNeedReader:"Agrega el index.html de TXTworm para ver el libro aquí.", pvOld:"Este index.html es demasiado viejo para la vista previa. Agrega el TXTworm más reciente.",
+    pvEmpty:"Agrega un cuento para ver el libro aquí.",
+    dropHere:"Suelta para agregar", saved:"Guardado en este navegador.",
+    notSaved:"Este navegador no puede guardar tu trabajo: descarga el zip antes de cerrar la página.",
+    added: list => "Agregado: " + list.join(", "), nStories: n => plural(n, "1 cuento", "# cuentos"), nPics: n => plural(n, "1 imagen", "# imágenes"),
+    nothingAdded:"No hay nada para agregar: solo .md, .txt, imágenes e index.html.",
+    untitled:"Sin título", storyN: n => "Cuento " + n, by:"Por",
+  },
+};
+const SET = Object.assign({ theme:"light", lang:null }, (() => { try{ return JSON.parse(localStorage.getItem("binder.settings")) || {}; }catch{ return {}; } })());
+const saveSet = () => { try{ localStorage.setItem("binder.settings", JSON.stringify(SET)); }catch{} };
+const browserLang = () => { const k = String((navigator.languages || [])[0] || navigator.language || "").toLowerCase().split("-")[0]; return UI[k] ? k : "en"; };
+let lang = UI[SET.lang] ? SET.lang : browserLang();
+const t = (k, ...a) => { const v = UI[lang][k] !== undefined ? UI[lang][k] : UI.en[k]; return typeof v === "function" ? v(...a) : (v === undefined ? k : v); };
+
+const ICON = {
+  grip:'<svg class="i" viewBox="0 0 24 24"><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" stroke-width="3"/></svg>',
+  up:'<svg class="i" viewBox="0 0 24 24"><path d="M6 15l6-6 6 6"/></svg>',
+  down:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  chev:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
+  pic:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></svg>',
+  brk:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>',
+  moon:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
+  sun:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
+};
+
+/* =====================================================================
+   THE BOOK BEING MADE
+   ===================================================================== */
+const blank = () => ({ mode:"book", title:"", subtitle:"", author:"", style:"", cover:null, stories:[], pics:[] });
+let S = blank();
+let reader = null;            // { html, hooks }
+const openIds = new Set();    // stories shown open
+const newStory = (o = {}) => ({ id: uid(), title:"", subtitle:"", author:"", text:"", cover:null, ...o });
+const active = () => S.mode === "single" ? S.stories.slice(0, 1) : S.stories;
+const hasContent = () => S.mode === "single" ? !!(S.stories[0] && S.stories[0].text.trim()) : S.stories.length > 0;
+const bookTitle = () => S.title.trim() || t("untitled");
+const storyTitle = (s, i) => (s.title || "").trim() || t("storyN", i + 1);
+const wordCount = s => (String(s || "").match(/\S+/g) || []).length;
+
+/* ---------- Pictures ---------- */
+const IMG_EXT = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
+const isImage = (name, type) => IMG_EXT.test(name) || /^image\//.test(type || "");
+const A5_RATIO = 148 / 210;
+const isA5 = im => im && Math.abs(im.w / im.h - A5_RATIO) / A5_RATIO < 0.075;
+function dims(url){
+  return new Promise(res => { const i = new Image(); i.onload = () => res({ w: i.naturalWidth || 1, h: i.naturalHeight || 1 }); i.onerror = () => res(null); i.src = url; });
+}
+async function makeImg(blob, name){
+  const url = URL.createObjectURL(blob); const d = await dims(url);
+  if (!d){ URL.revokeObjectURL(url); return null; }
+  return { id: uid(), blob, name, url, w: d.w, h: d.h };
+}
+/* Covers must be png, jpg or webp for the reader to find them; other kinds are turned into png. */
+const COVER_EXT = { "image/png":"png", "image/jpeg":"jpg", "image/webp":"webp" };
+async function makeCover(blob, name){
+  let im = await makeImg(blob, name); if (!im) return null;
+  let ext = COVER_EXT[blob.type] || ((/\.(png|jpe?g|webp)$/i.exec(name) || [])[1] || "").toLowerCase().replace("jpeg", "jpg");
+  if (!ext){
+    const pic = new Image(); pic.src = im.url; try{ await pic.decode(); }catch{}
+    const c = document.createElement("canvas"); c.width = im.w; c.height = im.h;
+    c.getContext("2d").drawImage(pic, 0, 0, im.w, im.h);
+    const png = await new Promise(r => c.toBlob(r, "image/png"));
+    URL.revokeObjectURL(im.url);
+    if (!png) return null;
+    im = await makeImg(png, name.replace(/\.[^.]+$/, "") + ".png"); if (!im) return null;
+    ext = "png";
+  }
+  im.ext = ext; return im;
+}
+const drop = im => { if (im && im.url) URL.revokeObjectURL(im.url); };
+
+/* File names that work in a picture tag and on any web server */
+const RESERVED = /^(cover|text|content|contents|title|index)$/i;
+function safeName(name, taken){
+  name = String(name || "").normalize("NFC").split("/").pop();
+  const m = name.match(/^(.*?)(\.[^.]*)?$/);
+  let base = (m[1] || "").replace(/[\s"'\[\]()#?%&\\/:*<>|]+/g, "-").replace(/-{2,}/g, "-").replace(/^[-.]+|-+$/g, "") || "picture";
+  const ext = (m[2] || "").toLowerCase();
+  if (RESERVED.test(base)) base += "-pic";
+  const has = x => taken.some(y => y.toLowerCase() === x.toLowerCase());
+  let n = base + ext, k = 2;
+  while (has(n)) n = `${base}-${k++}${ext}`;
+  return n;
+}
+
+/* Picture tags, as TXTworm reads them: [img a.png], [a.png "Caption"], ![alt](a.png) */
+function imageTag(line){
+  let m = line.match(/^\s*\[img\s+([^\s\]"]+)(?:\s+"([^"]*)")?\s*\]\s*$/i);
+  if (!m){ m = line.match(/^\s*\[([^\s\]"]+)(?:\s+"([^"]*)")?\s*\]\s*$/); if (m && !IMG_EXT.test(m[1])) m = null; }
+  if (m) return m[1];
+  m = line.match(/^\s*!\[([^\]]*)\]\(([^)\s]+)(?:\s+"([^"]*)")?\)\s*$/);
+  return m ? m[2] : null;
+}
+function picRefs(text){
+  const refs = new Set(); text = String(text || "");
+  text.split("\n").forEach(l => { const r = imageTag(l); if (r) refs.add(r); });
+  for (const m of text.matchAll(/!\[[^\]]*\]\(([^)\s]+)/g)) refs.add(m[1]);
+  return [...refs].filter(r => !/^(https?:|data:|blob:)/i.test(r));
+}
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+function replaceRefs(text, a, b){
+  if (!a || a === b) return text;
+  const e = reEsc(a);
+  return text.replace(new RegExp("(\\[(?:img\\s+)?)" + e + "(?=[\\s\"\\]])", "g"), "$1" + b)
+             .replace(new RegExp("(\\]\\()" + e + "(?=[\\s)])", "g"), "$1" + b);
+}
+/* Which stories use each picture: name → [story indexes] */
+function usage(){
+  const by = new Map();
+  active().forEach((s, i) => picRefs(s.text).forEach(r => { if (!by.has(r)) by.set(r, []); by.get(r).push(i); }));
+  return by;
+}
+
+/* ---------- Language of the text: decides "By" or "Por" ---------- */
+const EN_W = new Set("the and of to is that it you was he she for with on his her this have but".split(" "));
+const ES_W = new Set("el los las y del por para con una es lo pero como muy más su sus también".split(" "));
+function isSpanish(text){
+  let en = 0, es = 0;
+  for (const w of String(text || "").slice(0, 12000).toLowerCase().match(/\p{L}+/gu) || []){ if (EN_W.has(w)) en++; if (ES_W.has(w)) es++; }
+  return es > en;
+}
+
+/* =====================================================================
+   THE FILES TXTworm EXPECTS
+     book:   content.md · cover.jpg · 01/text.md · 01/cover.jpg · 01/map.png …
+     single: text.md · cover.jpg · map.png
+   ===================================================================== */
+const styleHead = () => S.style ? `---\nstyle: ${S.style}\n---\n` : "";
+const bodyText = s => String(s || "").replace(/\s+$/, "") + "\n";
+function headLines(title, subtitle, author, by){
+  let s = "# " + title + "\n";
+  if (subtitle) s += (subtitle.includes("*") ? "_" + subtitle + "_" : "*" + subtitle + "*") + "\n";
+  if (author) s += by + " " + author + "\n";
+  return s + "\n";
+}
+function buildFiles(){
+  const files = [];
+  const pool = new Map(S.pics.map(p => [p.name, p]));
+  const use = usage();
+  const by = isSpanish(active().map(s => s.text).join(" ") + " " + S.title) ? "Por" : "By";
+  if (S.cover) files.push({ path: "cover." + S.cover.ext, data: S.cover.blob });
+  if (S.mode === "single"){
+    const s = S.stories[0] || newStory();
+    files.push({ path: "text.md", data: styleHead() + headLines(bookTitle(), S.subtitle.trim(), S.author.trim(), by) + bodyText(s.text) });
+    for (const [r] of use) if (pool.has(r)) files.push({ path: r, data: pool.get(r).blob });
+  } else {
+    const w = S.stories.length >= 100 ? 3 : 2;
+    let c = styleHead() + bookTitle() + "\n";
+    if (S.subtitle.trim()) c += S.subtitle.trim() + "\n";
+    if (S.author.trim()) c += by + " " + S.author.trim() + "\n";
+    c += "\n" + S.stories.map((s, i) => `${i + 1}. ${storyTitle(s, i)}`).join("\n") + "\n";
+    files.push({ path: "content.md", data: c });
+    S.stories.forEach((s, i) => {
+      const d = pad(i + 1, w) + "/";
+      files.push({ path: d + "text.md", data: headLines(storyTitle(s, i), s.subtitle.trim(), s.author.trim(), isSpanish(s.title + " " + s.text) ? "Por" : "By") + bodyText(s.text) });
+      if (s.cover) files.push({ path: d + "cover." + s.cover.ext, data: s.cover.blob });
+    });
+    for (const [r, list] of use){
+      if (!pool.has(r)) continue;
+      const one = new Set(list).size === 1;
+      files.push({ path: (one ? pad(list[0] + 1, w) + "/" : "") + r, data: pool.get(r).blob });
+    }
+  }
+  files.push({ path: ".nojekyll", data: "" });
+  return files;
+}
+function sortFiles(files){
+  const rank = p => p === "index.html" ? 0 : /^(content|text)\.md$/.test(p) ? 1 : /^cover\./.test(p) ? 2 : p === ".nojekyll" ? 3 : !p.includes("/") ? 4 : 5;
+  const sub = p => { const n = p.split("/").pop(); return n === "text.md" ? 0 : n.startsWith("cover.") ? 1 : 2; };
+  return files.sort((a, b) => rank(a.path) - rank(b.path)
+    || (rank(a.path) === 5 ? a.path.split("/")[0].localeCompare(b.path.split("/")[0]) || sub(a.path) - sub(b.path) : 0)
+    || a.path.localeCompare(b.path));
+}
+const folderName = () => (S.title || (S.mode === "single" ? "story" : "book")).normalize("NFD").replace(/[̀-ͯ]/g, "")
+  .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 50).replace(/-+$/, "") || (S.mode === "single" ? "story" : "book");
+const zipTitle = () => (S.title.trim() || folderName()).replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim() || "book";
+
+/* ---------- A plain zip file (stored, not compressed: pictures are compressed already) ---------- */
+const CRC = (() => { const tb = new Uint32Array(256); for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; tb[n] = c >>> 0; } return tb; })();
+function crc32(u8){ let c = 0xFFFFFFFF; for (let i = 0; i < u8.length; i++) c = CRC[(c ^ u8[i]) & 0xFF] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; }
+function makeZip(files){
+  const enc = new TextEncoder(), parts = [], central = [];
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  let offset = 0;
+  for (const f of files){
+    const name = enc.encode(f.path), data = f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true); h.setUint16(6, 0x0800, true); h.setUint16(8, 0, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true); h.setUint16(28, 0, true);
+    parts.push(h.buffer, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true); c.setUint16(8, 0x0800, true); c.setUint16(10, 0, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, offset, true);
+    central.push(c.buffer, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((s, b) => s + b.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e.buffer], { type: "application/zip" });
+}
+function download(blob, name){
+  const url = URL.createObjectURL(blob); const a = el("a"); a.href = url; a.download = name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 10000);
+}
+let zipping = false;
+async function downloadZip(){
+  if (!hasContent() || zipping) return;
+  zipping = true;
+  try{
+    const dir = folderName() + "/", enc = new TextEncoder();
+    const files = buildFiles(); if (reader) files.push({ path: "index.html", data: reader.html });
+    const out = await Promise.all(sortFiles(files).map(async f => ({ path: dir + f.path,
+      data: typeof f.data === "string" ? enc.encode(f.data) : new Uint8Array(await f.data.arrayBuffer()) })));
+    download(makeZip(out), zipTitle() + ".zip");
+  } finally { zipping = false; }
+}
+
+/* =====================================================================
+   READING FILES THAT COME IN
+   ===================================================================== */
+function frontMatter(raw){
+  const meta = {}; let text = String(raw).replace(/^﻿/, "").replace(/\r\n?/g, "\n");
+  const fm = text.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (fm){
+    fm[1].split("\n").forEach(l => { const m = l.match(/^(\w+)\s*:\s*(.*)$/); if (m) meta[m[1].toLowerCase()] = m[2].trim().replace(/^["']|["']$/g, ""); });
+    text = text.slice(fm[0].length);
+  }
+  return { meta, text };
+}
+const prettyName = n => decodeURIComponent((n || "").split("/").filter(Boolean).pop() || "")
+  .replace(/\.[^.]+$/, "").replace(/[-_]+/g, " ").replace(/\s+/g, " ").trim().replace(/^./, c => c.toUpperCase());
+/* A story file: its own title, subtitle and "By …" line become fields; the rest is the text */
+function parseStory(raw, name){
+  const { meta, text } = frontMatter(raw);
+  let title = meta.title || "", subtitle = meta.subtitle || "", author = meta.author || "";
+  const lines = text.split("\n");
+  const skip = () => { while (lines.length && !lines[0].trim()) lines.shift(); };
+  skip();
+  if (!title && lines.length){
+    const f = lines[0].trim(), m = f.match(/^#\s+(.*?)\s*#*$/);
+    if (m){ title = m[1]; lines.shift(); }
+    else if (/\.te?xt$/i.test(name) && f.length <= 90 && !/[.!?…:;,]$/.test(f) && lines.filter(l => l.trim()).length > 1){ title = f; lines.shift(); }
+    if (title){
+      skip();
+      const s = lines.length && lines[0].trim().match(/^([*_])(?=\S)(.+?)\1$/);
+      if (s && !subtitle){ subtitle = s[2]; lines.shift(); skip(); }
+      const a = lines.length && lines[0].trim().match(/^(?:by|por)\s+(\S.{0,76})$/i);
+      if (a && !author){ author = a[1]; lines.shift(); }
+    }
+  }
+  title = title.replace(/^(\*\*|__)(.*)\1$/, "$2").trim();
+  skip();
+  return { found: !!title, title: title || prettyName(name), subtitle, author, text: lines.join("\n").replace(/\s+$/, "") };
+}
+function parseContents(raw){
+  const { meta: fm, text } = frontMatter(raw);
+  const meta = { title: fm.title || "", subtitle: fm.subtitle || "", author: fm.author || "", style: fm.style || "" }, items = [];
+  const strip = s => s.replace(/^[*_]+|[*_]+$/g, "").trim();
+  for (const r of text.split("\n")){
+    const line = r.trim().replace(/^#{1,6}\s+/, ""); if (!line) continue;
+    if (!meta.title){ meta.title = strip(line); continue; }
+    const m = line.match(/^(\d{1,3}|[a-zA-Z]|[ivxlc]{1,6}|[IVXLC]{1,6})[.)]\s+(.+)$/), b = line.match(/^[-*+•]\s+(.+)$/);
+    if (m) items.push(strip(m[2])); else if (b) items.push(strip(b[1]));
+    else if (!items.length){
+      if (/^(by|por)\s+\S/i.test(line)) meta.author = strip(line.replace(/^(by|por)\s+/i, ""));
+      else if (!meta.subtitle) meta.subtitle = strip(line);
+    }
+  }
+  return { meta, items };
+}
+const STYLE_KEYS = ["book", "academic", "editorial", "concrete", "modern"];
+
+/* Files dropped or chosen: stories, covers, pictures, index.html, or a whole TXTworm folder */
+async function importEntries(entries){
+  entries = entries.filter(e => e && e.file && !/(^|\/)\.[^/]*$/.test(e.path) && !/(^|\/)__MACOSX\//.test(e.path));
+  if (!entries.length) return;
+  const tops = new Set(entries.map(e => e.path.split("/")[0]));
+  if (tops.size === 1 && entries.every(e => e.path.includes("/"))) entries = entries.map(e => ({ ...e, path: e.path.slice(e.path.indexOf("/") + 1) }));
+  const dirOf = p => p.includes("/") ? p.slice(0, p.lastIndexOf("/") + 1) : "";
+  const baseOf = p => p.split("/").pop();
+  let html = null; const metas = [], texts = [], imgs = [];
+  for (const e of entries){
+    const n = baseOf(e.path);
+    if (/\.html?$/i.test(n)){ if (!html || /^index\.html?$/i.test(n)) html = e; continue; }
+    if (/\.(md|markdown|txt|text)$/i.test(n)){ (/^(content|contents|title)\.(md|markdown|txt|text)$/i.test(n) && !e.path.includes("/") ? metas : texts).push(e); continue; }
+    if (isImage(n, e.file.type)) imgs.push(e);
+  }
+  const report = [];
+  if (html){ const ok = await setReader(await html.file.text(), true); if (ok) report.push("index.html"); }
+
+  const wasEmpty = !S.stories.length && !S.title;
+  let items = [];
+  metas.sort((a, b) => /^title\./i.test(a.path) - /^title\./i.test(b.path));   // content first, title.md wins
+  for (const m of metas){
+    const c = parseContents(await m.file.text());
+    if (c.items.length) items = c.items;
+    for (const k of ["title", "subtitle", "author"]) if (c.meta[k] && (!S[k] || /^title\./i.test(m.path))) S[k] = c.meta[k];
+    if (c.meta.style && STYLE_KEYS.includes(c.meta.style.toLowerCase()) && !S.style) S.style = c.meta.style.toLowerCase();
+  }
+  if (metas.length && wasEmpty) S.mode = "book";
+  if (wasEmpty && !metas.length && texts.length === 1 && /^text\./i.test(baseOf(texts[0].path))) S.mode = "single";
+
+  texts.sort((a, b) => a.path.localeCompare(b.path, undefined, { numeric: true, sensitivity: "base" }));
+  const fresh = [];
+  for (let k = 0; k < texts.length; k++){
+    const e = texts[k], p = parseStory(await e.file.text(), baseOf(e.path));
+    if (!p.found && items[k]) p.title = items[k];
+    const st = newStory({ title: p.title, subtitle: p.subtitle, author: p.author, text: p.text });
+    st._dir = dirOf(e.path);
+    if (S.mode === "single" && !S.stories.length){
+      if (!S.title) S.title = p.title;
+      if (!S.subtitle) S.subtitle = p.subtitle;
+      if (!S.author) S.author = p.author;
+    }
+    if (S.mode === "single" && S.stories.length === 1 && !S.stories[0].text.trim()){ S.stories[0].text = p.text; S.stories[0]._dir = st._dir; fresh.push(S.stories[0]); continue; }
+    S.stories.push(st); fresh.push(st);
+  }
+  if (fresh.length) report.push(t("nStories", fresh.length));
+
+  let picCount = 0;
+  for (const e of imgs){
+    const n = baseOf(e.path), dir = dirOf(e.path);
+    if (/^cover\./i.test(n)){
+      const owner = dir ? fresh.find(s => s._dir === dir) : null;
+      if (!dir || owner){
+        const c = await makeCover(e.file, n); if (!c) continue;
+        if (owner){ drop(owner.cover); owner.cover = c; } else { drop(S.cover); S.cover = c; }
+        continue;
+      }
+    }
+    const name = safeName(n, S.pics.map(p => p.name));
+    const im = await makeImg(e.file, name); if (!im) continue;
+    S.pics.push(im); picCount++;
+    for (const s of fresh){
+      const rel = s._dir && e.path.startsWith(s._dir) ? e.path.slice(s._dir.length) : (!s._dir ? e.path : null);
+      if (rel) s.text = replaceRefs(s.text, rel, name);
+      if (e.path !== rel) s.text = replaceRefs(s.text, e.path, name);
+    }
+  }
+  fresh.forEach(s => delete s._dir);
+  if (picCount) report.push(t("nPics", picCount));
+  fillFields();
+  changed(true);
+  if (fresh.length === 1 && S.mode === "book") { openIds.add(fresh[0].id); renderStories(); }
+  toast(report.length ? t("added", report) : t("nothingAdded"));
+}
+function entriesFromInput(list){
+  return [...list].map(f => ({ path: f.webkitRelativePath || f.name, file: f }));
+}
+async function walk(dir, prefix, out, depth){
+  if (depth > 3) return;
+  const r = dir.createReader(); let batch;
+  do {
+    batch = await new Promise((res, rej) => r.readEntries(res, rej));
+    for (const e of batch){
+      if (e.isDirectory) await walk(e, prefix + e.name + "/", out, depth + 1);
+      else out.push({ path: prefix + e.name, file: await new Promise((res, rej) => e.file(res, rej)) });
+    }
+  } while (batch.length);
+}
+async function entriesFromDrop(dt){
+  const ents = [...(dt.items || [])].filter(i => i.kind === "file").map(i => i.webkitGetAsEntry && i.webkitGetAsEntry()).filter(Boolean);
+  if (!ents.length) return [...dt.files].map(f => ({ path: f.name, file: f }));
+  const out = [];
+  for (const e of ents){
+    if (e.isDirectory) await walk(e, e.name + "/", out, 1);
+    else out.push({ path: e.name, file: await new Promise((res, rej) => e.file(res, rej)) });
+  }
+  return out;
+}
+
+/* ---------- The reader (TXTworm's index.html) ---------- */
+async function setReader(html, quiet){
+  if (!/TXTworm/.test(html) || !/<html/i.test(html)){ toast(t("notReader")); return false; }
+  reader = { html, hooks: html.includes("txtworm:open") };
+  setupFrame(); renderReader(); refresh(); scheduleSave();
+  return true;
+}
+
+/* =====================================================================
+   PREVIEW: the real TXTworm in a frame, fed the same files as the zip
+   ===================================================================== */
+let frame = null, frameUrl = null, frameReady = false, firstSend = true, pvTimer = 0;
+function setupFrame(){
+  frameReady = false; firstSend = true;
+  if (frame){ frame.remove(); frame = null; }
+  if (frameUrl){ URL.revokeObjectURL(frameUrl); frameUrl = null; }
+  if (reader && reader.hooks){
+    const html = reader.html.replace(/<head[^>]*>/i, m => m + "<script>window.TXTWORM_HOSTED=true<\/script>");
+    frameUrl = URL.createObjectURL(new Blob([html], { type: "text/html" }));
+    frame = el("iframe"); frame.title = t("preview"); frame.src = frameUrl;
+    $("#pvBody").prepend(frame);
+  }
+  previewMsg();
+}
+function previewMsg(){
+  const msg = !reader ? t("pvNeedReader") : !reader.hooks ? t("pvOld") : !hasContent() ? t("pvEmpty") : "";
+  $("#pvMsg").hidden = !msg; $("#pvMsgText").textContent = msg;
+  $("#pvReaderBtn").hidden = !!reader && reader.hooks; $("#pvReaderBtn").textContent = reader ? t("replaceReader") : t("chooseReader");
+  if (frame) frame.style.visibility = msg ? "hidden" : "";
+}
+addEventListener("message", e => {
+  if (frame && e.source === frame.contentWindow && e.data && e.data.type === "txtworm:ready"){ frameReady = true; sendPreview(); }
+});
+const schedulePreview = (ms = 900) => { clearTimeout(pvTimer); pvTimer = setTimeout(sendPreview, ms); };
+function sendPreview(){
+  previewMsg();
+  if (!frameReady || !frame || !hasContent()) return;
+  const files = buildFiles().filter(f => f.path !== ".nojekyll")
+    .map(f => ({ path: f.path, file: f.data instanceof Blob ? f.data : new Blob([f.data], { type: "text/markdown" }) }));
+  frame.contentWindow.postMessage({ type: "txtworm:open", files, name: folderName(), style: S.style || null, theme: SET.theme, keep: !firstSend }, "*");
+  firstSend = false;
+}
+
+/* =====================================================================
+   SAVING IN THIS BROWSER (IndexedDB keeps pictures too)
+   ===================================================================== */
+const DB = {
+  db: null,
+  open(){
+    if (!this.db) this.db = new Promise((res, rej) => {
+      const r = indexedDB.open("txtworm-binder", 1);
+      r.onupgradeneeded = () => r.result.createObjectStore("kv");
+      r.onsuccess = () => res(r.result); r.onerror = () => rej(r.error);
+    });
+    return this.db;
+  },
+  async get(k){ const db = await this.open(); return new Promise((res, rej) => { const q = db.transaction("kv").objectStore("kv").get(k); q.onsuccess = () => res(q.result); q.onerror = () => rej(q.error); }); },
+  async set(k, v){ const db = await this.open(); return new Promise((res, rej) => { const tx = db.transaction("kv", "readwrite"); tx.objectStore("kv").put(v, k); tx.oncomplete = () => res(); tx.onerror = () => rej(tx.error); }); },
+};
+let saveTimer = 0, loaded = false;
+const scheduleSave = () => { if (!loaded) return; clearTimeout(saveTimer); saveTimer = setTimeout(saveNow, 700); };
+async function saveNow(){
+  const im = c => c ? { blob: c.blob, name: c.name } : null;
+  const pack = { v: 1, mode: S.mode, title: S.title, subtitle: S.subtitle, author: S.author, style: S.style, cover: im(S.cover),
+    stories: S.stories.map(s => ({ id: s.id, title: s.title, subtitle: s.subtitle, author: s.author, text: s.text, cover: im(s.cover) })),
+    pics: S.pics.map(p => ({ name: p.name, blob: p.blob })), reader: reader ? reader.html : null };
+  try{ await DB.set("project", pack); $("#savedNote").textContent = t("saved"); }
+  catch{ $("#savedNote").textContent = t("notSaved"); }
+}
+async function loadSaved(){
+  let p = null;
+  try{ p = await DB.get("project"); }catch{ $("#savedNote").textContent = t("notSaved"); }
+  if (!p) return;
+  const cov = async c => c && c.blob ? await makeCover(c.blob, c.name || "cover") : null;
+  S = blank();
+  S.mode = p.mode === "single" ? "single" : "book";
+  for (const k of ["title", "subtitle", "author", "style"]) S[k] = p[k] || "";
+  S.cover = await cov(p.cover);
+  for (const s of p.stories || []) S.stories.push(newStory({ id: s.id || uid(), title: s.title || "", subtitle: s.subtitle || "", author: s.author || "", text: s.text || "", cover: await cov(s.cover) }));
+  for (const x of p.pics || []){ const im = await makeImg(x.blob, x.name); if (im) S.pics.push(im); }
+  if (p.reader) reader = { html: p.reader, hooks: p.reader.includes("txtworm:open") };
+}
+
+/* =====================================================================
+   DRAWING THE EDIT PANE
+   ===================================================================== */
+let checkTimer = 0;
+function changed(structural){
+  if (structural) renderLists();
+  clearTimeout(checkTimer); checkTimer = setTimeout(refresh, 250);
+  scheduleSave(); schedulePreview();
+}
+function refresh(){ renderChecks(); renderZip(); renderPics(); previewMsg(); }
+function renderLists(){ renderMode(); renderStories(); renderPics(); renderReader(); refresh(); }
+
+function applyStatic(){
+  root.lang = lang;
+  document.querySelectorAll("[data-t]").forEach(e => { e.textContent = t(e.dataset.t); });
+  document.querySelectorAll("[data-ph]").forEach(e => { e.placeholder = t(e.dataset.ph); });
+  document.querySelectorAll("[data-tip]").forEach(e => { e.title = t(e.dataset.tip); e.setAttribute("aria-label", t(e.dataset.tip)); });
+  $("#langBtn").innerHTML = `<span class="sc">${lang}</span>`;
+  document.body.dataset.drop = t("dropHere");
+  const sel = $("#fStyle"), v = S.style;
+  sel.replaceChildren(new Option(t("styleDefault"), ""), ...STYLE_KEYS.map(k => new Option(t("styles")[k], k)));
+  sel.value = v;
+  coverTile($("#bookCover"), () => S.cover, c => { drop(S.cover); S.cover = c; });
+  toolsFor($("#singleTools"), $("#singleText"));
+}
+function renderMode(){
+  const single = S.mode === "single";
+  $("#modeBook").setAttribute("aria-pressed", !single); $("#modeSingle").setAttribute("aria-pressed", single);
+  $("#bookHeading").textContent = t(single ? "secStory" : "secBook");
+  $("#fTitle").placeholder = t(single ? "phSingleTitle" : "phBookTitle");
+  $("#secStories").hidden = single; $("#secText").hidden = !single;
+  const ta = $("#singleText"), s = S.stories[0];
+  if (single && document.activeElement !== ta){ ta.value = s ? s.text : ""; grow(ta); }
+}
+function fillFields(){
+  $("#fTitle").value = S.title; $("#fSub").value = S.subtitle; $("#fAuthor").value = S.author; $("#fStyle").value = S.style;
+  coverTile($("#bookCover"), () => S.cover, c => { drop(S.cover); S.cover = c; });
+}
+const grow = ta => { ta.style.height = "auto"; ta.style.height = Math.max(ta.scrollHeight + 2, 0) + "px"; };
+
+/* ---------- Cover picker (book or story) ---------- */
+let pickCb = null;
+const pickImage = cb => { pickCb = cb; $("#inImage").click(); };
+function coverTile(host, get, set){
+  host.replaceChildren();
+  const wrap = el("div", "cover"), tile = el("button", "tile"), acts = el("div", "acts");
+  tile.type = "button"; wrap.append(tile, acts); host.append(wrap);
+  const use = async file => { const c = await makeCover(file, file.name || "cover"); if (!c) return; set(c); draw(); changed(false); };
+  function draw(){
+    const c = get();
+    tile.classList.toggle("has", !!c);
+    tile.innerHTML = c ? `<img src="${c.url}" alt="">` : "+";
+    tile.title = c ? t("coverChange") : t("coverAdd");
+    acts.replaceChildren();
+    if (c){
+      acts.append(el("div", "nm", "cover." + esc(c.ext) + (isA5(c) ? `<span class="badge" title="${esc(t("fullPageTip"))}">${esc(t("fullPage"))}</span>` : "")));
+      const row = el("div", "row");
+      const ch = el("button", "linkbtn", esc(t("coverChange"))); ch.onclick = () => pickImage(use);
+      const rm = el("button", "linkbtn quiet", esc(t("remove"))); rm.onclick = () => { set(null); draw(); changed(false); };
+      row.append(ch, rm); acts.append(row);
+    } else {
+      const ch = el("button", "linkbtn", esc(t("coverAdd"))); ch.onclick = () => pickImage(use);
+      acts.append(ch, el("span", "hint", esc(t("coverHint"))));
+    }
+  }
+  tile.onclick = () => pickImage(use);
+  wrap.addEventListener("dragover", e => { if (!hasFiles(e)) return; e.preventDefault(); e.stopPropagation(); tile.classList.add("over"); });
+  wrap.addEventListener("dragleave", () => tile.classList.remove("over"));
+  wrap.addEventListener("drop", e => {
+    if (!hasFiles(e)) return;
+    e.preventDefault(); e.stopPropagation(); tile.classList.remove("over"); endDrag();
+    const f = [...e.dataTransfer.files].find(f => isImage(f.name, f.type)); if (f) use(f);
+  });
+  draw();
+}
+
+/* ---------- Text tools: insert a picture, a scene break ---------- */
+function insertLine(ta, line){
+  ta.focus();
+  const v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+  const before = v.slice(0, a), after = v.slice(b);
+  const text = (before && !before.endsWith("\n") ? "\n" : "") + line + (after.startsWith("\n") ? "" : "\n");
+  if (!document.execCommand || !document.execCommand("insertText", false, text)){
+    ta.value = before + text + after; const p = (before + text).length; ta.setSelectionRange(p, p);
+    ta.dispatchEvent(new Event("input"));
+  }
+}
+function toolsFor(host, ta){
+  host.replaceChildren();
+  const pb = el("button", "btn sm", ICON.pic + `<span>${esc(t("insertPic"))}</span>`);
+  pb.onclick = e => { e.stopPropagation(); picMenu(pb, name => insertLine(ta, `[${name}]`)); };
+  const bb = el("button", "btn sm", ICON.brk + `<span>${esc(t("sceneBreak"))}</span>`);
+  bb.onclick = () => insertLine(ta, "---");
+  host.append(pb, bb);
+}
+function picMenu(anchor, onPick){
+  const m = $("#picMenu"); m.replaceChildren();
+  if (!S.pics.length) m.append(el("p", null, esc(t("noPicsMenu"))));
+  S.pics.forEach(p => {
+    const b = el("button", null, `<img src="${p.url}" alt=""><span></span>`); b.querySelector("span").textContent = p.name;
+    b.onclick = () => { closePop(); onPick(p.name); }; m.append(b);
+  });
+  const add = el("button", "add", `<span class="plus">+</span><span>${esc(t("newPic"))}</span>`);
+  add.onclick = () => { closePop(); pickImage(async f => {
+    const name = safeName(f.name, S.pics.map(p => p.name)); const im = await makeImg(f, name); if (!im) return;
+    S.pics.push(im); onPick(name); changed(false);
+  }); };
+  m.append(add);
+  m.hidden = false;
+  const r = anchor.getBoundingClientRect(), h = m.offsetHeight;
+  m.style.left = Math.max(8, Math.min(r.left, innerWidth - m.offsetWidth - 8)) + "px";
+  m.style.top = (r.bottom + 6 + h > innerHeight ? Math.max(8, r.top - h - 6) : r.bottom + 6) + "px";
+}
+const closePop = () => { $("#picMenu").hidden = true; };
+document.addEventListener("click", e => { if (!e.target.closest("#picMenu")) closePop(); });
+$("#editPane").addEventListener("scroll", closePop, { passive: true });
+
+/* ---------- Stories ---------- */
+function renderStories(){
+  const ul = $("#storyList"); ul.replaceChildren();
+  $("#storyCount").textContent = S.stories.length ? S.stories.length : "";
+  $("#noStories").hidden = S.stories.length > 0;
+  S.stories.forEach((s, i) => ul.append(storyCard(s, i)));
+}
+function storyHead(li, s, i){
+  li.querySelector(".s-num").textContent = pad(i + 1, S.stories.length >= 100 ? 3 : 2);
+  const tt = li.querySelector(".s-title"); tt.textContent = storyTitle(s, i); tt.classList.toggle("empty", !s.title.trim());
+  li.querySelector(".s-meta").textContent = [s.author.trim(), t("words", wordCount(s.text))].filter(Boolean).join(" · ");
+}
+let dragId = null;
+function storyCard(s, i){
+  const open = openIds.has(s.id);
+  const li = el("li", "story" + (open ? " open" : "")); li.dataset.id = s.id;
+  const head = el("div", "s-head");
+  head.innerHTML = `<span class="s-grip" title="${esc(t("drag"))}">${ICON.grip}</span><span class="s-num"></span>`
+    + (s.cover ? `<img class="s-thumb" src="${s.cover.url}" alt="">` : "")
+    + `<div class="s-main"><div class="s-title"></div><div class="s-meta"></div></div>`
+    + `<span class="s-btns"><button class="mini up" title="${esc(t("moveUp"))}" aria-label="${esc(t("moveUp"))}">${ICON.up}</button>`
+    + `<button class="mini down" title="${esc(t("moveDown"))}" aria-label="${esc(t("moveDown"))}">${ICON.down}</button>`
+    + `<button class="mini chev" title="${esc(t("openClose"))}" aria-label="${esc(t("openClose"))}" aria-expanded="${open}">${ICON.chev}</button></span>`;
+  li.append(head); storyHead(li, s, i);
+  const move = d => { const j = i + d; if (j < 0 || j >= S.stories.length) return; [S.stories[i], S.stories[j]] = [S.stories[j], S.stories[i]]; changed(true); };
+  head.querySelector(".up").disabled = i === 0; head.querySelector(".down").disabled = i === S.stories.length - 1;
+  head.querySelector(".up").onclick = e => { e.stopPropagation(); move(-1); };
+  head.querySelector(".down").onclick = e => { e.stopPropagation(); move(1); };
+  head.onclick = e => {
+    if (e.target.closest(".up,.down,.s-grip")) return;
+    openIds.has(s.id) ? openIds.delete(s.id) : openIds.add(s.id);
+    li.replaceWith(storyCard(s, S.stories.indexOf(s)));
+  };
+  // reordering by dragging the handle
+  const grip = head.querySelector(".s-grip");
+  grip.addEventListener("pointerdown", () => { li.draggable = true; });
+  grip.addEventListener("pointerup", () => { li.draggable = false; });
+  li.addEventListener("dragstart", e => { dragId = s.id; li.classList.add("dragging"); e.dataTransfer.effectAllowed = "move"; e.dataTransfer.setData("text/plain", s.title); });
+  li.addEventListener("dragend", () => { li.draggable = false; dragId = null; document.querySelectorAll(".story").forEach(x => x.classList.remove("dragging", "drop-before", "drop-after")); });
+  li.addEventListener("dragover", e => {
+    if (!dragId || dragId === s.id) return;
+    e.preventDefault(); const r = li.getBoundingClientRect(), after = e.clientY > r.top + r.height / 2;
+    li.classList.toggle("drop-after", after); li.classList.toggle("drop-before", !after);
+  });
+  li.addEventListener("dragleave", () => li.classList.remove("drop-before", "drop-after"));
+  li.addEventListener("drop", e => {
+    if (!dragId) return; e.preventDefault();
+    const after = li.classList.contains("drop-after");
+    const from = S.stories.findIndex(x => x.id === dragId); const [m] = S.stories.splice(from, 1);
+    let to = S.stories.indexOf(s) + (after ? 1 : 0); S.stories.splice(to, 0, m);
+    dragId = null; changed(true);
+  });
+  if (!open) return li;
+
+  const body = el("div", "s-body");
+  body.innerHTML = `
+    <div class="field"><label class="lbl">${esc(t("lTitle"))}</label><input type="text" class="title-in f-title" autocomplete="off"></div>
+    <div class="row2">
+      <div class="field"><label class="lbl">${esc(t("lSubtitle"))}</label><input type="text" class="f-sub" autocomplete="off"></div>
+      <div class="field"><label class="lbl">${esc(t("lAuthor"))}</label><input type="text" class="f-author" autocomplete="off"></div>
+    </div>
+    <div class="field"><span class="lbl">${esc(t("lCover"))}</span><div class="f-cover"></div></div>
+    <div class="field"><label class="lbl">${esc(t("lText"))}</label><div class="tools"></div><textarea class="text" spellcheck="true"></textarea>
+      <p class="hint">${esc(t("textHint"))}</p></div>
+    <div class="s-foot"><button class="linkbtn">${esc(t("removeStory"))}</button></div>`;
+  li.append(body);
+  const bind = (sel, key, ph) => {
+    const x = body.querySelector(sel); x.value = s[key]; if (ph) x.placeholder = t(ph);
+    x.oninput = () => { s[key] = x.value; storyHead(li, s, S.stories.indexOf(s)); changed(false); };
+    return x;
+  };
+  bind(".f-title", "title", "phStoryTitle"); bind(".f-sub", "subtitle", "phOptional"); bind(".f-author", "author", "phOptional");
+  const ta = bind("textarea", "text", "phText");
+  ta.addEventListener("input", () => grow(ta));
+  requestAnimationFrame(() => grow(ta));
+  toolsFor(body.querySelector(".tools"), ta);
+  coverTile(body.querySelector(".f-cover"), () => s.cover, c => {
+    drop(s.cover); s.cover = c;
+    const th = head.querySelector(".s-thumb");
+    if (c){ if (th) th.src = c.url; else head.querySelector(".s-num").after(Object.assign(el("img", "s-thumb"), { src: c.url, alt: "" })); }
+    else if (th) th.remove();
+  });
+  body.querySelector(".s-foot button").onclick = () => {
+    if ((s.text.trim() || s.title.trim()) && !confirm(t("removeStoryQ", storyTitle(s, S.stories.indexOf(s))))) return;
+    drop(s.cover); S.stories.splice(S.stories.indexOf(s), 1); openIds.delete(s.id); changed(true);
+  };
+  return li;
+}
+
+/* ---------- Pictures ---------- */
+function renderPics(){
+  const g = $("#picGrid"); g.replaceChildren();
+  $("#picCount").textContent = S.pics.length ? S.pics.length : "";
+  g.hidden = !S.pics.length;
+  const use = usage(), w = S.stories.length >= 100 ? 3 : 2;
+  S.pics.forEach(p => {
+    const d = el("div", "pic");
+    d.innerHTML = `<div class="im"><img alt=""></div><div class="nm"></div><div class="us"></div><div class="pa"><button class="linkbtn rn"></button><button class="linkbtn quiet rm"></button></div>`;
+    d.querySelector("img").src = p.url;
+    d.querySelector(".nm").textContent = p.name;
+    const list = use.get(p.name), us = d.querySelector(".us");
+    us.textContent = list ? (S.mode === "single" ? t("used") : t("usedIn", [...new Set(list)].map(i => pad(i + 1, w)).join(", "))) : t("unused");
+    us.classList.toggle("warn", !list);
+    if (isA5(p)) d.querySelector(".nm").insertAdjacentHTML("beforeend", `<span class="badge" title="${esc(t("fullPageTip"))}">${esc(t("fullPage"))}</span>`);
+    const rn = d.querySelector(".rn"); rn.textContent = t("rename");
+    rn.onclick = () => {
+      const v = prompt(t("renameQ"), p.name); if (!v || v.trim() === p.name) return;
+      let nn = v.trim(); if (!/\.[a-z0-9]+$/i.test(nn)) nn += (p.name.match(/\.[^.]+$/) || [""])[0];
+      nn = safeName(nn, S.pics.filter(x => x !== p).map(x => x.name));
+      S.stories.forEach(s => { s.text = replaceRefs(s.text, p.name, nn); });
+      p.name = nn; changed(true);
+    };
+    const rm = d.querySelector(".rm"); rm.textContent = t("remove");
+    rm.onclick = () => { if (list && !confirm(t("removePicQ", p.name))) return; drop(p); S.pics.splice(S.pics.indexOf(p), 1); changed(true); };
+    g.append(d);
+  });
+}
+
+/* ---------- Reader, checks, zip list ---------- */
+function renderReader(){
+  const box = $("#readerStatus");
+  box.className = "status " + (!reader ? "warn" : reader.hooks ? "ok" : "warn");
+  $("#readerText").textContent = !reader ? t("readerNone") : reader.hooks ? t("readerOk") : t("readerOld");
+  $("#readerBtn").textContent = reader ? t("replaceReader") : t("chooseReader");
+  $("#readerRemove").hidden = !reader;
+}
+function checks(){
+  const w = [];
+  if (!S.title.trim()) w.push(t(S.mode === "single" ? "cNoTitleS" : "cNoTitle"));
+  if (S.mode === "book"){
+    if (!S.stories.length) w.push(t("cNoStories"));
+    S.stories.forEach((s, i) => { if (!s.title.trim()) w.push(t("cNoStoryTitle", i + 1)); else if (!s.text.trim()) w.push(t("cEmpty", storyTitle(s, i))); });
+  } else {
+    if (!S.stories[0] || !S.stories[0].text.trim()) w.push(t("cNoText"));
+    if (S.stories.length > 1) w.push(t("cSingleMany", S.stories.length - 1));
+  }
+  const names = new Set(S.pics.map(p => p.name));
+  active().forEach((s, i) => picRefs(s.text).forEach(r => { if (!names.has(r)) w.push(t("cMissingPic", S.mode === "single" ? bookTitle() : storyTitle(s, i), r)); }));
+  const used = usage(), unused = S.pics.filter(p => !used.has(p.name)).length;
+  if (unused) w.push(t("cUnused", unused));
+  if (!reader) w.push(t("cNoReader"));
+  return w;
+}
+function renderChecks(){
+  const ul = $("#checks"), w = checks(); ul.replaceChildren();
+  if (!w.length){ const li = el("li", "ok"); li.textContent = t("allGood"); ul.append(li); }
+  w.forEach(x => { const li = el("li"); li.textContent = x; ul.append(li); });
+  $("#dlBtn").disabled = $("#dlBtn2").disabled = !hasContent();
+}
+const fmtSize = n => n < 1024 ? n + " B" : n < 1048576 ? (n / 1024).toFixed(n < 10240 ? 1 : 0) + " KB" : (n / 1048576).toFixed(1) + " MB";
+function renderZip(){
+  const enc = new TextEncoder();
+  const files = sortFiles(buildFiles().concat(reader ? [{ path: "index.html", data: reader.html }] : []));
+  const rows = files.map(f => [f.path, typeof f.data === "string" ? enc.encode(f.data).length : f.data.size]);
+  const width = Math.max(14, ...rows.map(r => r[0].length)) + 3;
+  let html = esc(folderName() + "/") + "\n";
+  if (!reader) html += "  " + "index.html".padEnd(width) + `<span class="miss">${esc(t("zipMissing"))}</span>\n`;
+  html += rows.map(([p, n]) => "  " + esc(p.padEnd(width)) + `<span class="sz">${fmtSize(n)}</span>`).join("\n");
+  $("#zipList").innerHTML = html;
+}
+
+/* =====================================================================
+   CONTROLS
+   ===================================================================== */
+const toastEl = $("#toast"); let toastTimer = 0;
+function toast(msg){ toastEl.textContent = msg; toastEl.classList.add("show"); clearTimeout(toastTimer); toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2800); }
+function applyTheme(){ root.dataset.theme = SET.theme; $("#themeBtn").innerHTML = SET.theme === "dark" ? ICON.sun : ICON.moon; }
+
+$("#fTitle").oninput = e => { S.title = e.target.value; changed(false); };
+$("#fSub").oninput = e => { S.subtitle = e.target.value; changed(false); };
+$("#fAuthor").oninput = e => { S.author = e.target.value; changed(false); };
+$("#fStyle").onchange = e => { S.style = e.target.value; changed(false); schedulePreview(50); };
+$("#singleText").addEventListener("input", e => {
+  if (!S.stories.length) S.stories.push(newStory());
+  S.stories[0].text = e.target.value; grow(e.target); changed(false);
+});
+const setMode = m => {
+  if (S.mode === m) return;
+  S.mode = m; firstSend = true;
+  // a single story with no title of its own takes the first story's title, subtitle and author
+  const s = S.stories[0];
+  if (m === "single" && s && !S.title.trim()){ S.title = s.title; if (!S.subtitle.trim()) S.subtitle = s.subtitle; if (!S.author.trim()) S.author = s.author; fillFields(); }
+  changed(true);
+};
+$("#modeBook").onclick = () => setMode("book");
+$("#modeSingle").onclick = () => setMode("single");
+const setTab = k => { document.body.dataset.tab = k; $("#tabEdit").setAttribute("aria-pressed", k === "edit"); $("#tabPreview").setAttribute("aria-pressed", k === "preview"); };
+$("#tabEdit").onclick = () => setTab("edit");
+$("#tabPreview").onclick = () => setTab("preview");
+$("#newStoryBtn").onclick = () => {
+  const s = newStory(); S.stories.push(s); openIds.add(s.id); changed(true);
+  const li = document.querySelector(`.story[data-id="${s.id}"]`); if (li){ li.scrollIntoView({ block: "center", behavior: "smooth" }); li.querySelector(".f-title").focus({ preventScroll: true }); }
+};
+$("#addBtn").onclick = () => $("#inFiles").click();
+$("#addTextsBtn").onclick = $("#singleOpenBtn").onclick = () => $("#inFiles").click();
+$("#folderBtn").onclick = () => $("#inFolder").click();
+$("#picZone").onclick = () => $("#inFiles").click();
+$("#readerBtn").onclick = $("#pvReaderBtn").onclick = () => $("#inReader").click();
+$("#readerRemove").onclick = () => { reader = null; setupFrame(); renderReader(); refresh(); scheduleSave(); };
+$("#inFiles").onchange = e => { importEntries(entriesFromInput(e.target.files)); e.target.value = ""; };
+$("#inFolder").onchange = e => { importEntries(entriesFromInput(e.target.files)); e.target.value = ""; };
+$("#inImage").onchange = e => { const f = e.target.files[0]; e.target.value = ""; if (f && pickCb) pickCb(f); pickCb = null; };
+$("#inReader").onchange = async e => { const f = e.target.files[0]; e.target.value = ""; if (f && await setReader(await f.text())) toast(t("readerOk")); };
+$("#dlBtn").onclick = $("#dlBtn2").onclick = downloadZip;
+$("#refreshBtn").onclick = () => { if (reader && reader.hooks && !frameReady) setupFrame(); else sendPreview(); };
+$("#newBtn").onclick = () => {
+  if ((S.stories.length || S.title || S.pics.length || S.cover) && !confirm(t("newConfirm"))) return;
+  drop(S.cover); S.stories.forEach(s => drop(s.cover)); S.pics.forEach(drop);
+  const mode = S.mode; S = blank(); S.mode = mode; openIds.clear(); firstSend = true;
+  fillFields(); changed(true);
+};
+$("#themeBtn").onclick = () => {
+  SET.theme = SET.theme === "dark" ? "light" : "dark"; saveSet(); applyTheme();
+  if (frame && frameReady) frame.contentWindow.postMessage({ type: "txtworm:theme", theme: SET.theme }, "*");
+};
+$("#langBtn").onclick = () => { const k = Object.keys(UI); lang = k[(k.indexOf(lang) + 1) % k.length]; SET.lang = lang; saveSet(); applyStatic(); renderLists(); };
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") closePop();
+  if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s"){ e.preventDefault(); downloadZip(); }
+});
+addEventListener("beforeunload", () => { if (saveTimer){ clearTimeout(saveTimer); saveNow(); } });
+
+/* Dropping files anywhere on the page */
+let dragDepth = 0;
+const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
+const endDrag = () => { dragDepth = 0; document.body.classList.remove("drop"); };
+addEventListener("dragenter", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("drop"); });
+addEventListener("dragleave", e => { if (!hasFiles(e)) return; if (--dragDepth <= 0) endDrag(); });
+addEventListener("dragover", e => { if (hasFiles(e)) e.preventDefault(); });
+addEventListener("drop", async e => { if (!hasFiles(e)) return; e.preventDefault(); endDrag(); importEntries(await entriesFromDrop(e.dataTransfer)); });
+
+/* ---------- Start ---------- */
+(async function boot(){
+  applyTheme(); setTab("edit");
+  await loadSaved();
+  loaded = true;
+  applyStatic(); fillFields(); renderLists();
+  setupFrame();
+})();
+})();
+</script>
+</body>
+</html>

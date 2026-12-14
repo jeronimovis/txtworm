@@ -496,7 +496,7 @@ a.toc-row:hover .toc-title{color:var(--accent)}
   <button id="tocBtn" title="Contents (C)" aria-label="Contents" hidden>
     <svg viewBox="0 0 24 24"><path d="M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01"/></svg>
   </button>
-  <span class="sep"></span>
+  <span class="sep" id="leadSep"></span>
   <div class="seg" role="group" aria-label="Layout">
     <button id="modeScroll" title="Continuous text (P)"><span class="sc">scroll</span></button>
     <button id="modeA5" title="A5 pages (P)">A5</button>
@@ -680,7 +680,7 @@ function applyUI(){
   $("#welcomeLangs").setAttribute("aria-label", t.language);
   $("#welcomeLangs").replaceChildren(...langButtons());
   text("#loading", t.opening);
-  document.body.dataset.drop = t.dropToRead;
+  document.body.dataset.drop = published ? "" : t.dropToRead;
 }
 const styleName = k => (T().styles && T().styles[k]) || (STYLES[k] && STYLES[k].label) || k;
 function langButtons(){
@@ -719,6 +719,9 @@ const saveSettings = () => store.set("reader.settings", st);
 
 let doc = null;      // what is open: {kind:"single"|"book", ...}
 let source = null;   // where its files come from
+let published = false; // true when loaded online next to a story or book
+let booted = false;
+const canOpen = () => booted && !published;
 
 /* ---------- Helpers ---------- */
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1596,8 +1599,11 @@ async function render(keepPlace){
   }
   $("#welcome").hidden = true; $("#bar").hidden = false;
   const m = buildModel();
+  $("#openBtn").hidden = published;
   $("#tocBtn").hidden = m.kind !== "book";
-  $("#editBtn").hidden = m.kind !== "single";
+  $("#editBtn").hidden = published || m.kind !== "single";
+  $("#leadSep").hidden = $("#openBtn").hidden && $("#editBtn").hidden && $("#tocBtn").hidden;
+  if (published) closeMenus();
   root.dataset.style = pickStyle(m.style);
   applyUI();
   document.title = m.meta.titleText;
@@ -1622,7 +1628,7 @@ async function render(keepPlace){
    OPENING FILES BY HAND
    ===================================================================== */
 async function openEntries(entries, name){
-  if (!entries.length) return;
+  if (!canOpen() || !entries.length) return;
   if (source && source.close) source.close();
   const src = fileSource(entries, name);
   $("#loading").hidden = false;
@@ -1676,8 +1682,8 @@ function applyTheme(){
 mq.addEventListener?.("change", applyTheme);
 
 /* ---------- Controls ---------- */
-const openPicker = () => $("#file").click();
-const openFolder = () => $("#folder").click();
+const openPicker = () => { if (canOpen()) $("#file").click(); };
+const openFolder = () => { if (canOpen()) $("#folder").click(); };
 const setMode = m => { if (st.mode === m) return; st.mode = m; saveSettings(); render(false); };
 /* Page size: A5 or A4. Choosing one also shows the pages. */
 const setPage = p => {
@@ -1721,6 +1727,7 @@ const goToc = () => { const t = document.getElementById("toc"); if (t) t.scrollI
 /* Open ▾ : a file, a folder, or a pasted text */
 const closeMenus = () => { $("#openMenu").hidden = true; $("#styleMenu").hidden = true; };
 const toggleOpenMenu = () => {
+  if (!canOpen()) return;
   const m = $("#openMenu");
   if (!m.hidden){ m.hidden = true; return; }
   closeMenus();
@@ -1761,6 +1768,7 @@ function pasteBox(box, btn){
 }
 pasteBox($("#pasteBox"), $("#pasteBtn"));
 async function readNew(text){
+  if (!canOpen()) return;
   if (source && source.close) source.close();
   source = memorySource();
   await loadSingle(source, { text, name: "pasted.md" });
@@ -1776,6 +1784,7 @@ let edMode = null, edOriginal = "";
 const edIsOpen = () => !$("#editor").hidden;
 const edChanged = () => edIsOpen() && $("#edText").value !== edOriginal;
 function openEditor(mode){
+  if (!canOpen()) return;
   closeMenus();
   if (mode === "edit" && !(doc && doc.kind === "single")) return;
   edMode = mode;
@@ -1846,8 +1855,8 @@ document.addEventListener("keydown", e => {
   else if (k === "d") toggleTheme();
   else if (k === "p") setMode(st.mode === "a5" ? "scroll" : "a5");
   else if (k === "4" && doc) togglePage();
-  else if (k === "o") openPicker();
-  else if (k === "e" && doc && doc.kind === "single") openEditor("edit");
+  else if (k === "o" && canOpen()) openPicker();
+  else if (k === "e" && canOpen() && doc && doc.kind === "single") openEditor("edit");
   else if (k === "c" && doc && doc.kind === "book") goToc();
   else if (k === "s") nextStyle();
   else if (k === "l" && doc) nextUiLang();
@@ -1855,11 +1864,11 @@ document.addEventListener("keydown", e => {
 
 let dragDepth = 0;
 const hasFiles = e => [...(e.dataTransfer?.types || [])].includes("Files");
-addEventListener("dragenter", e => { if (!hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("drop"); });
-addEventListener("dragleave", () => { if (--dragDepth <= 0){ dragDepth = 0; document.body.classList.remove("drop"); } });
-addEventListener("dragover", e => e.preventDefault());
+addEventListener("dragenter", e => { if (!canOpen() || !hasFiles(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("drop"); });
+addEventListener("dragleave", () => { if (!canOpen()) return; if (--dragDepth <= 0){ dragDepth = 0; document.body.classList.remove("drop"); } });
+addEventListener("dragover", e => { if (canOpen()) e.preventDefault(); });
 addEventListener("drop", async e => {
-  if (!hasFiles(e)) return;
+  if (!canOpen() || !hasFiles(e)) return;
   e.preventDefault(); dragDepth = 0; document.body.classList.remove("drop");
   const r = await entriesFromDrop(e.dataTransfer); openEntries(r.entries, r.name);
 });
@@ -1922,12 +1931,18 @@ applyUI();
   // ?file= may only name a file on this site, next to the page or below it
   let file = params.get("file");
   if (file && (/^[\/\\]|\/\/|\\|:/.test(file) || file.split("/").includes(".."))) file = null;
-  try { ok = await openSource(src, { file }); } catch {}
-  if (ok) source = src;
-  else {
+  if (location.protocol !== "file:"){
+    try { ok = await openSource(src, { file }); } catch {}
+  }
+  if (ok){
+    source = src;
+    published = true;
+    $("#file").disabled = $("#folder").disabled = true;
+  } else {
     const saved = store.get("reader.doc");
     if (saved && saved.text){ doc = { kind:"single", text: saved.text, name: saved.name || "story.md", cover: null, images: new Map() }; source = memorySource(); }
   }
+  booted = true;
   render(false);
 })();
 })();

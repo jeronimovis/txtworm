@@ -560,6 +560,10 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 (() => {
 "use strict";
 
+/* Preview inside TXTworm Binder: the binder loads this page in a frame,
+   marks it with window.TXTWORM_HOSTED and hands it the book's files. */
+const hosted = window.TXTWORM_HOSTED === true && window.parent !== window;
+
 /* =====================================================================
    STYLES REGISTRY
    Each key must match a  :root[data-style=KEY]  block in the CSS.
@@ -680,7 +684,7 @@ function applyUI(){
   $("#welcomeLangs").setAttribute("aria-label", t.language);
   $("#welcomeLangs").replaceChildren(...langButtons());
   text("#loading", t.opening);
-  document.body.dataset.drop = published ? "" : t.dropToRead;
+  document.body.dataset.drop = published || hosted ? "" : t.dropToRead;
 }
 const styleName = k => (T().styles && T().styles[k]) || (STYLES[k] && STYLES[k].label) || k;
 function langButtons(){
@@ -709,19 +713,21 @@ const store = {
   set(k,v){ try{ localStorage.setItem(k, JSON.stringify(v)); }catch{} },
   del(k){ try{ localStorage.removeItem(k); }catch{} }
 };
-const st = Object.assign({ mode:"scroll", page:"a5", size:DEFAULT_SIZE, theme:null, style:null, ui:null }, store.get("reader.settings") || {});
+const SETTINGS_KEY = hosted ? "txtworm.preview" : "reader.settings";
+const st = Object.assign({ mode:"scroll", page:"a5", size:DEFAULT_SIZE, theme:null, style:null, ui:null }, store.get(SETTINGS_KEY) || {});
 st.size = Math.max(0, Math.min(SIZES_PX.length-1, st.size|0));
 if (st.page !== "a4") st.page = "a5";
 /* A4 pages use type two steps larger, so lines don't get too long */
 const A4_STEP = 2;
 const pagePt = () => SIZES_PT[Math.min(SIZES_PT.length - 1, st.size + (st.page === "a4" ? A4_STEP : 0))];
-const saveSettings = () => store.set("reader.settings", st);
+const saveSettings = () => store.set(SETTINGS_KEY, st);
 
 let doc = null;      // what is open: {kind:"single"|"book", ...}
 let source = null;   // where its files come from
 let published = false; // true when loaded online next to a story or book
 let booted = false;
-const canOpen = () => booted && !published;
+const canOpen = () => booted && !published && !hosted;
+const clearUrl = () => { try{ history.replaceState(null, "", location.pathname + location.search); }catch{} };
 
 /* ---------- Helpers ---------- */
 const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
@@ -1108,7 +1114,7 @@ async function loadSingle(src, { text, name }){
   const dir = name.includes("/") ? name.slice(0, name.lastIndexOf("/") + 1) : "";
   const [cover, images] = await Promise.all([findCover(src, ""), resolveImages(src, text, dir ? [dir, ""] : [""])]);
   doc = { kind:"single", text, name, cover, images };
-  if (src.kind === "files" || src.kind === "memory") store.set("reader.doc", { text, name });
+  if (!hosted && (src.kind === "files" || src.kind === "memory")) store.set("reader.doc", { text, name });
   return true;
 }
 
@@ -1144,7 +1150,7 @@ async function loadBook(src, contents, titleFile, found){
     notice = src.kind === "files" ? "needFolder" : "noChapters";   // translated when shown
   }
   doc = { kind:"book", meta, cover, chapters, notice, fallbackTitle: src.name };
-  store.del("reader.doc");
+  if (!hosted) store.del("reader.doc");
   return true;
 }
 
@@ -1595,9 +1601,9 @@ async function render(keepPlace){
   }
   $("#welcome").hidden = true; $("#bar").hidden = false;
   const m = buildModel();
-  $("#openBtn").hidden = published;
+  $("#openBtn").hidden = published || hosted;
   $("#tocBtn").hidden = m.kind !== "book";
-  $("#editBtn").hidden = published || m.kind !== "single";
+  $("#editBtn").hidden = published || hosted || m.kind !== "single";
   $("#leadSep").hidden = $("#openBtn").hidden && $("#editBtn").hidden && $("#tocBtn").hidden;
   if (published) closeMenus();
   root.dataset.style = pickStyle(m.style);
@@ -1628,7 +1634,7 @@ async function openEntries(entries, name){
   if (source && source.close) source.close();
   const src = fileSource(entries, name);
   $("#loading").hidden = false;
-  history.replaceState(null, "", location.pathname + location.search);
+  clearUrl();
   const ok = await openSource(src);
   if (ok){ source = src; render(false); }
   else { $("#loading").hidden = true; showMsg(T().noFiles); }
@@ -1768,7 +1774,7 @@ async function readNew(text){
   if (source && source.close) source.close();
   source = memorySource();
   await loadSingle(source, { text, name: "pasted.md" });
-  history.replaceState(null, "", location.pathname + location.search);
+  clearUrl();
   render(false);
 }
 
@@ -1920,7 +1926,32 @@ The council lost that recommendation in a drawer as well. But on the first page 
 /* ---------- Boot ---------- */
 applyTheme();
 applyUI();
+/* ---------- Preview inside TXTworm Binder ---------- */
+if (hosted){
+  let hostSeq = 0, hostStyle;
+  addEventListener("message", async e => {
+    if (e.source !== window.parent) return;
+    const d = e.data || {};
+    if (d.theme === "dark" || d.theme === "light"){ st.theme = d.theme; applyTheme(); }
+    if (d.type !== "txtworm:open" || !Array.isArray(d.files)) return;
+    // a new style chosen in the binder beats the style picked in the preview
+    if ((d.style || null) !== hostStyle){ hostStyle = d.style || null; st.style = null; }
+    const my = ++hostSeq;
+    const src = fileSource(d.files.filter(f => f && typeof f.path === "string" && f.file instanceof Blob), String(d.name || ""));
+    const ok = await openSource(src);
+    if (!ok || my !== hostSeq){ src.close(); return; }
+    const old = source; source = src;
+    await render(!!d.keep);
+    if (old && old.close) old.close();
+  });
+}
+
 (async function boot(){
+  if (hosted){
+    booted = true;
+    window.parent.postMessage({ type: "txtworm:ready" }, "*");
+    return;
+  }
   const params = new URLSearchParams(location.search);
   const src = webSource();
   let ok = false;

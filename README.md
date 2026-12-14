@@ -19,6 +19,8 @@
   <a href="https://jeronimovis.github.io/txtworm/download/txtworm.zip"><strong>⬇ Download TXTworm</strong></a>
   &nbsp;·&nbsp;
   <a href="https://jeronimovis.github.io/txtworm/reference.html"><strong>📖 Illustrated reference</strong></a>
+  &nbsp;·&nbsp;
+  <a href="https://jeronimovis.github.io/txtworm/binder.html"><strong>📚 Binder: make a book</strong></a>
 </p>
 
 ---
@@ -27,7 +29,7 @@
 
 Nothing to install or build, and you don't need an account. Any aspiring writer can drop their text in a folder, put it online, and send people a link.
 
-The [illustrated reference](https://jeronimovis.github.io/txtworm/reference.html) shows every feature step by step, with drawings.
+The [illustrated reference](https://jeronimovis.github.io/txtworm/reference.html) shows every feature step by step, with drawings. The [Binder](https://jeronimovis.github.io/txtworm/binder.html) puts a book together for you and gives you a folder ready to upload.
 
 ![A story in TXTworm, light mode](reading_light.png)
 
@@ -47,6 +49,7 @@ The [illustrated reference](https://jeronimovis.github.io/txtworm/reference.html
 - **English and Spanish texts:** the language of each text is detected automatically. Hyphenation follows it, and the contents page is titled “Contents” or “Índice”. Texts in other languages are read as English.
 - **An interface in English or Spanish:** menus and the opening screen follow your browser's language, and one click on **EN / ES** switches.
 - **Text size** with **−** and **+**, and it remembers your layout, page size, text size, style, theme and language.
+- **A Binder to make books:** add your stories, covers and pictures to [`binder.html`](https://jeronimovis.github.io/txtworm/binder.html), see the book as it will look, and download a zip with every file already named and in its place.
 
 ![Reading modes: the A5 title page, an A5 chapter opening in light and dark, and the Scroll view](reading_modes.png)
 
@@ -95,6 +98,38 @@ By Jerónimo Visñovezky
 ```
 
 The list can be numbered `1.`, `1)`, `01.`, lettered `A.`, in Roman numerals `IV.`, or bulleted with `-`.
+
+### Or let the Binder do it
+The [Binder](https://jeronimovis.github.io/txtworm/binder.html) builds these folders for you, with every file named correctly. See [The Binder](#the-binder) below.
+
+## The Binder
+
+[`binder.html`](https://jeronimovis.github.io/txtworm/binder.html) is a separate page for putting a book together. You add the pieces, it shows you the result, and it gives you a zip to unzip and upload as it is.
+
+1. **Add the files.** Drop stories (`.md` or `.txt`), pictures and covers anywhere on the page, or use the buttons. You can also drop a whole TXTworm book folder to change it.
+2. **Shape the book.** Choose **Book** or **Single story**. Give the book a title, subtitle, author, cover and style. Open each story to change its title, author, cover or text, and drag the stories into order. **Insert picture** and **Scene break** add the right tags to the text.
+3. **Check it.** The preview on the right is TXTworm itself, with every style and layout. *Before you download* lists anything missing, such as a story with no text or a picture the text asks for.
+4. **Download.** **Download zip** (or <kbd>Ctrl</kbd> + <kbd>S</kbd>) gives one folder named after the title:
+
+```
+night-trains/
+├── index.html
+├── content.md
+├── cover.jpg
+├── .nojekyll
+├── 01/
+│   ├── text.md
+│   ├── cover.jpg
+│   └── map.png
+└── 02/
+    └── text.md
+```
+
+- Each story starts with its title, subtitle and a “By” or “Por” line, chosen from the language of the text.
+- A picture used in one story goes in that story's folder; one used in several goes next to `index.html`. Pictures no story uses are left out.
+- The `.nojekyll` file is already there for GitHub Pages.
+- Online, the Binder uses the `index.html` in its own folder for the preview and the zip. On your computer, add `index.html` once in its **Reader** section; the Binder remembers it.
+- Your work is saved in your browser and comes back after a reload. **New book** clears it.
 
 ## Building a book
 
@@ -298,6 +333,7 @@ On a Mac, use <kbd>⌘</kbd> in place of <kbd>Ctrl</kbd>.
 - Everything is in one file, `index.html`. There's nothing to install and no build step. The [download](https://jeronimovis.github.io/txtworm/download/txtworm.zip) always has the latest version.
 - Fonts come from Google Fonts, so the page needs an internet connection to look its best. Offline, the page falls back to fonts already on your computer.
 - If a folder has both a `text.md` and a `content.md`, the book wins.
+- Opened from your computer, the reader can't see the pictures next to it: use **Open a folder** (or drag the folder) to see a story with its pictures. Online, it finds them by itself.
 - For a clean PDF, turn off the browser's own headers and footers in the print window.
 - Every feature, with drawings, is in the [reference](https://jeronimovis.github.io/txtworm/reference.html).
 

@@ -86,7 +86,7 @@ body.a5{background:var(--bg)}
 .menu button{appearance:none;border:0;background:none;color:var(--ink);font:inherit;font-size:15px;height:32px;padding:0 13px;
   border-radius:999px;cursor:pointer}
 .menu button:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}
-.menu button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+.menu button[aria-checked=true]{background:var(--ink);color:var(--paper)}
 .menu .row{flex-basis:100%;display:flex;justify-content:center;align-items:center;gap:2px;
   border-top:1px solid var(--rule);margin-top:3px;padding-top:5px}
 .menu .row > span{color:var(--muted);font-size:13px;padding:0 8px 0 4px}
@@ -522,7 +522,7 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 <div class="menu" id="styleMenu" role="menu" aria-label="Style" hidden></div>
 <div id="loading">Opening…</div>
 
-<section id="editor" hidden>
+<section id="editor" role="dialog" aria-modal="true" hidden>
   <div class="ed-bar">
     <span class="ed-name" id="edName"></span>
     <button id="edTheme" class="icon" title="Light / dark" aria-label="Light / dark"></button>
@@ -631,7 +631,7 @@ const UI = {
     styles:{ book:"Book", academic:"Academic", editorial:"Editorial", concrete:"Concrete", modern:"Modern" },
     needFolder:"To read the chapters, open the whole folder (folder button), not just this file.",
     noChapters:"No chapter files were found next to this page. Name them 1.md, 01.md or a.md (or .txt), or put each in a numbered folder as 1/text.md.",
-    imgMissing:"Image not found: ", fileMissing:"File not found: ", untitled:"Untitled",
+    controls:"Reader controls", imgMissing:"Image not found: ", imgFolder:"Open the folder to see it.", fileMissing:"File not found: ", untitled:"Untitled",
   },
   es: {
     openStory:"Abrir un cuento", dropHint:"Suelta un archivo .md o .txt, o una carpeta entera, en cualquier parte de esta página.",
@@ -648,7 +648,7 @@ const UI = {
     styles:{ book:"Libro", academic:"Académico", editorial:"Editorial", concrete:"Hormigón", modern:"Moderno" },
     needFolder:"Para leer los capítulos, abre la carpeta entera (botón de carpeta), no solo este archivo.",
     noChapters:"No se encontraron capítulos junto a esta página. Nómbralos 1.md, 01.md o a.md (o .txt), o pon cada uno en una carpeta numerada, como 1/text.md.",
-    imgMissing:"Imagen no encontrada: ", fileMissing:"Archivo no encontrado: ", untitled:"Sin título",
+    controls:"Controles de lectura", imgMissing:"Imagen no encontrada: ", imgFolder:"Abre la carpeta para verla.", fileMissing:"Archivo no encontrado: ", untitled:"Sin título",
   },
 };
 /* The reader's language: their choice in the menu, else the browser's main language, else English */
@@ -662,6 +662,8 @@ function applyUI(){
   const text = (sel, v) => { $(sel).textContent = v; };
   [$("#bar"), $("#welcome"), $("#openMenu"), $("#editor"), $("#styleMenu"), $("#loading")].forEach(e => e.lang = ui);
   // toolbar
+  $("#bar").setAttribute("aria-label", t.controls);
+  $("#editor").setAttribute("aria-label", t.editTitle.replace(/\s*\(.*$/, ""));
   title("#openBtn", t.openTitle); text("#openBtn span", t.open);
   text("#mFile", t.openFile); text("#mFolder", t.openFolder); text("#mPaste", t.pasteTitle);
   title("#editBtn", t.editTitle); title("#tocBtn", t.contentsTitle);
@@ -689,7 +691,7 @@ function applyUI(){
 const styleName = k => (T().styles && T().styles[k]) || (STYLES[k] && STYLES[k].label) || k;
 function langButtons(){
   return Object.entries(WORDS).map(([k, w]) => {
-    const b = el("button"); b.textContent = w.name; b.lang = k; b.setAttribute("role", "menuitemradio");
+    const b = el("button"); b.textContent = w.name; b.lang = k;
     b.setAttribute("aria-pressed", k === uiLang()); b.onclick = () => setUiLang(k); return b;
   });
 }
@@ -734,7 +736,6 @@ const esc = s => String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const prettyName = n => decodeURIComponent((n||"").split("/").filter(Boolean).pop() || "")
   .replace(/\.[^.]+$/,"").replace(/[-_]+/g," ").replace(/\s+/g," ").trim().replace(/^./, c => c.toUpperCase());
-const norm = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").toLowerCase().replace(/[^\p{L}\p{N}]+/gu," ").trim();
 const textOf = html => { const d = document.createElement("div"); d.innerHTML = html; return d.textContent.trim(); };
 const encodePath = p => p.split("/").map(encodeURIComponent).join("/");
 const IMG_EXT = /\.(png|jpe?g|gif|webp|svg|avif)$/i;
@@ -748,11 +749,14 @@ function inline(s){
   s = esc(s);
   s = s.replace(/!\[([^\]]*)\]\(([^)\s]+)(?:\s+&quot;.*?&quot;)?\)/g, '<img alt="$1" data-src="$2">');
   // Links may only go to web pages, e-mail addresses or files next to the page (never javascript: or data:)
+  // Web pages open in a new tab, so the reader stays open
   s = s.replace(/\[([^\]]+)\]\(([^)\s]+)(?:\s+&quot;.*?&quot;)?\)/g, (_, t, u) =>
-    /^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?|mailto):/i.test(u) ? t : `<a href="${u}">${t}</a>`);
+    /^[a-z][a-z0-9+.-]*:/i.test(u) && !/^(https?|mailto):/i.test(u) ? t
+      : /^https?:/i.test(u) ? `<a href="${u}" target="_blank" rel="noopener noreferrer">${t}</a>` : `<a href="${u}">${t}</a>`);
+  s = s.replace(/(\*\*\*|___)(?=\S)([\s\S]*?\S)\1/g, "<strong><em>$2</em></strong>");
   s = s.replace(/(\*\*|__)(?=\S)([\s\S]*?\S)\1/g, "<strong>$2</strong>");
   s = s.replace(/\*(?=\S)([\s\S]*?\S)\*/g, "<em>$1</em>");
-  s = s.replace(/(^|[^\w])_(?=\S)([\s\S]*?\S)_(?!\w)/g, "$1<em>$2</em>");
+  s = s.replace(/(^|[^\p{L}\p{N}_])_(?=\S)([\s\S]*?\S)_(?![\p{L}\p{N}_])/gu, "$1<em>$2</em>");   // not inside words, accents included
   s = s.replace(/~~(?=\S)([\s\S]*?\S)~~/g, "<del>$1</del>");
   s = s.replace(/\u0000(\d+)\u0000/g, (_,n) => "<code>"+esc(codes[n])+"</code>");
   return s;
@@ -909,8 +913,7 @@ function parseDoc(raw, name, o = {}){
   smarten(frag);
 
   const first = () => frag.firstElementChild;
-  const taken = [];
-  const take = () => { const e = first(); e.remove(); taken.push(e); return e; };
+  const take = () => { const e = first(); e.remove(); return e; };
   let title = meta.title ? plainHtml(meta.title) : null, from = title ? "meta" : null;
   let subtitle = meta.subtitle ? plainHtml(meta.subtitle) : null;
   let author = meta.author ? plainHtml(meta.author) : null;
@@ -1093,12 +1096,13 @@ async function openSource(src, opts = {}){
       return loadSingle(src, { text: await src.text(texts[0]), name: texts[0] });
     }
   }
+  // ?file= asks for one file: open it, or nothing (the opening screen then says it wasn't found)
+  if (opts.file){ const one = await findText(src, [opts.file]); return one ? loadSingle(src, one) : false; }
   const [contents, title, text] = await Promise.all([
     findText(src, ["content.md","content.txt","contents.md","contents.txt"]),
     findText(src, ["title.md","title.txt"]),
-    findText(src, opts.file ? [opts.file] : ["text.md","text.txt"]),
+    findText(src, ["text.md","text.txt"]),
   ]);
-  if (opts.file && text) return loadSingle(src, text);
   if (contents || title) return loadBook(src, contents, title);
   if (text) return loadSingle(src, text);
   const found = await findChapters(src, 0);
@@ -1165,7 +1169,7 @@ function applyImages(frag, map){
       fig.prepend(img);
       if (isA5Shape(r)) fig.classList.add("fullpage");
     } else {
-      const m = el("p", "missing"); m.textContent = T().imgMissing + fig.dataset.src; fig.replaceWith(m);
+      const m = el("p", "missing"); m.textContent = T().imgMissing + fig.dataset.src + (folderHelps() ? " · " + T().imgFolder : ""); fig.replaceWith(m);
     }
   });
   splitBreaks(frag);
@@ -1174,6 +1178,10 @@ function applyImages(frag, map){
     if (r){ img.src = r.url; img.width = r.w; img.height = r.h; img.removeAttribute("data-src"); } else img.remove();
   });
 }
+/* A story opened on its own (or reopened from the browser) has no images with it:
+   opening the whole folder would bring them. */
+const folderHelps = () => !published && !hosted && !!source &&
+  (source.kind === "memory" || (source.kind === "files" && !source.paths().some(p => IMG_EXT.test(p))));
 /* Lines ended by a forced break (<br>) become their own paragraphs, so that
    justifying the last line of a paragraph cut by a page never stretches them. */
 function splitBreaks(frag){
@@ -1708,17 +1716,18 @@ const toggleStyleMenu = () => {
   $("#openMenu").hidden = true;
   m.replaceChildren(...Object.entries(STYLES).map(([k, s]) => {
     const b = el("button"); b.textContent = styleName(k); b.setAttribute("role", "menuitemradio");
-    b.setAttribute("aria-pressed", k === root.dataset.style); b.onclick = () => setStyle(k); return b;
+    b.setAttribute("aria-checked", k === root.dataset.style); b.onclick = () => setStyle(k); return b;
   }));
   const row = el("div", "row"); row.append(el("span", null, esc(T().page)));
   const sc = el("button", null, `<span class="sc">${esc(T().scroll)}</span>`); sc.setAttribute("role", "menuitemradio");
-  sc.setAttribute("aria-pressed", st.mode === "scroll"); sc.onclick = () => { m.hidden = true; setMode("scroll"); }; row.append(sc);
+  sc.setAttribute("aria-checked", st.mode === "scroll"); sc.onclick = () => { m.hidden = true; setMode("scroll"); }; row.append(sc);
   ["a5", "a4"].forEach(p => {
     const b = el("button"); b.textContent = p.toUpperCase(); b.setAttribute("role", "menuitemradio");
-    b.setAttribute("aria-pressed", st.mode === "a5" && st.page === p); b.onclick = () => setPage(p); row.append(b);
+    b.setAttribute("aria-checked", st.mode === "a5" && st.page === p); b.onclick = () => setPage(p); row.append(b);
   });
   m.append(row);
   m.hidden = false;
+  focusMenu(m, $("#styleBtn"));
 };
 document.addEventListener("click", e => {
   if (!e.target.closest("#styleMenu,#styleBtn")) $("#styleMenu").hidden = true;
@@ -1735,7 +1744,22 @@ const toggleOpenMenu = () => {
   closeMenus();
   m.style.left = Math.max(8, $("#openBtn").getBoundingClientRect().left) + "px";
   m.hidden = false;
+  focusMenu(m, $("#openBtn"));
 };
+/* Keyboard in the menus: focus moves in on opening, arrows go up and down, Esc goes back to the button */
+let menuTrigger = null;
+function focusMenu(m, trigger){
+  menuTrigger = trigger;
+  const b = m.querySelector('button[aria-checked="true"]') || m.querySelector("button");
+  if (b) b.focus();
+}
+["#openMenu", "#styleMenu"].forEach(sel => $(sel).addEventListener("keydown", e => {
+  const items = [...$(sel).querySelectorAll("button")]; if (!items.length) return;
+  const i = items.indexOf(document.activeElement), n = items.length;
+  const to = { ArrowDown: (i + 1) % n, ArrowRight: (i + 1) % n, ArrowUp: (i - 1 + n) % n, ArrowLeft: (i - 1 + n) % n, Home: 0, End: n - 1 }[e.key];
+  if (to === undefined) return;
+  e.preventDefault(); e.stopPropagation(); items[to].focus();
+}));
 $("#openBtn").onclick = toggleOpenMenu;
 $("#mFile").onclick = () => { closeMenus(); openPicker(); };
 $("#mFolder").onclick = () => { closeMenus(); openFolder(); };
@@ -1782,14 +1806,14 @@ async function readNew(text){
    EDITOR — plain text: change a story and read it again, or export it.
    "edit": the story being read · "new": an empty page to paste into
    ===================================================================== */
-let edMode = null, edOriginal = "";
+let edMode = null, edOriginal = "", edReturn = null;
 const edIsOpen = () => !$("#editor").hidden;
 const edChanged = () => edIsOpen() && $("#edText").value !== edOriginal;
 function openEditor(mode){
   if (!canOpen()) return;
   closeMenus();
   if (mode === "edit" && !(doc && doc.kind === "single")) return;
-  edMode = mode;
+  edMode = mode; edReturn = document.activeElement;
   edOriginal = mode === "edit" ? doc.text : "";
   const ta = $("#edText");
   ta.value = edOriginal;
@@ -1803,7 +1827,15 @@ function edButtons(){ const empty = !$("#edText").value.trim(); $("#edRead").dis
 function closeEditor(force){
   if (!force && edChanged() && !confirm(T().discard)) return;
   $("#editor").hidden = true; document.body.style.overflow = ""; edMode = null;
+  if (edReturn && edReturn.isConnected && !edReturn.closest("[hidden]")) edReturn.focus();
 }
+$("#editor").addEventListener("keydown", e => {   // Tab stays inside the editor
+  if (e.key !== "Tab") return;
+  const f = [...$("#editor").querySelectorAll("button:not([disabled]),textarea")];
+  const first = f[0], last = f[f.length - 1];
+  if (e.shiftKey && document.activeElement === first){ e.preventDefault(); last.focus(); }
+  else if (!e.shiftKey && document.activeElement === last){ e.preventDefault(); first.focus(); }
+});
 async function readEdited(){
   const text = $("#edText").value;
   if (!text.trim()) return;
@@ -1847,7 +1879,11 @@ document.addEventListener("keydown", e => {
     else if (e.key === "Escape"){ e.preventDefault(); closeEditor(); }
     return;
   }
-  if (e.key === "Escape"){ closeMenus(); return; }
+  if (e.key === "Escape"){
+    const was = !$("#openMenu").hidden || !$("#styleMenu").hidden;
+    closeMenus(); if (was && menuTrigger) menuTrigger.focus();
+    return;
+  }
   // Ctrl+S / Cmd+S: save what is open as one simple .html file
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s" && doc){ e.preventDefault(); saveHtml(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
@@ -1965,6 +2001,8 @@ if (hosted){
     source = src;
     published = true;
     $("#file").disabled = $("#folder").disabled = true;
+  } else if (file && location.protocol !== "file:"){
+    booted = true; render(false); showMsg(T().fileMissing + file); return;
   } else {
     const saved = store.get("reader.doc");
     if (saved && saved.text){ doc = { kind:"single", text: saved.text, name: saved.name || "story.md", cover: null, images: new Map() }; source = memorySource(); }

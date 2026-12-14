@@ -145,6 +145,7 @@ body.a5{background:var(--bg)}
 .prose pre code{font-size:1em}
 .prose a{color:inherit;text-decoration-color:var(--accent);text-underline-offset:.15em}
 .prose strong{font-weight:600}
+.prose :is(h1,h2,h3,h4,h5,h6,.title,.chapter-title,.toc-title) strong{font-weight:inherit}
 .prose .fin{text-align:center;color:var(--accent);margin-top:1.4em;font-size:1.1em;text-indent:0}
 .prose .fin::before{content:var(--fin-char)}
 
@@ -900,16 +901,17 @@ function parseDoc(raw, name, o = {}){
 
   const first = () => frag.firstElementChild;
   const take = () => { const e = first(); e.remove(); return e; };
+  const stripBold = e => { e.querySelectorAll("strong").forEach(s => s.replaceWith(...s.childNodes)); return e.innerHTML; };
   let title = meta.title ? plainHtml(meta.title) : null, from = title ? "meta" : null;
   let subtitle = meta.subtitle ? plainHtml(meta.subtitle) : null;
   let author = meta.author ? plainHtml(meta.author) : null;
 
   if (!title && first()){
     const f = first(), t = f.textContent.trim();
-    if (f.tagName === "H1" || (o.firstLineTitle && /^H[2-6]$/.test(f.tagName))){ title = take().innerHTML; from = "doc"; }
+    if (f.tagName === "H1" || (o.firstLineTitle && /^H[2-6]$/.test(f.tagName))){ title = stripBold(take()); from = "doc"; }
     else if (f.tagName === "P"){
       const looksTitle = t.length <= 90 && !/[.!?…:;,]$/.test(t) && frag.children.length > 1;
-      if ((isTxt && looksTitle) || (o.firstLineTitle && t.length <= 120)){ title = take().innerHTML; from = "doc"; }
+      if ((isTxt && looksTitle) || (o.firstLineTitle && t.length <= 120)){ title = stripBold(take()); from = "doc"; }
     }
   }
   if (from === "doc"){

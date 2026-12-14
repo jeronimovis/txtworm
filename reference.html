@@ -527,7 +527,7 @@ style: editorial
         <circle class="ac" cx="13" cy="20" r="13"/><text class="sm iv" x="13" y="24" text-anchor="middle">1</text>
         <rect class="pg" x="40" y="5" width="200" height="30" rx="5"/><text class="mono" x="54" y="24">content.md · content.txt</text>
         <path class="arr" d="M256 20 H340 M332 12 l8 8 -8 8"/>
-        <text x="360" y="18">A book</text><text class="sm mu" x="360" y="34">chapter names from its list</text>
+        <text x="360" y="18">A book</text><text class="sm mu" x="360" y="34">chapter names from the files, or its list</text>
       </g>
       <g transform="translate(30 92)">
         <circle class="ac" cx="13" cy="20" r="13"/><text class="sm iv" x="13" y="24" text-anchor="middle">2</text>
@@ -610,13 +610,15 @@ style: editorial
       <path class="acs" d="M190 134 H200 V184 H190"/><path class="lead" d="M200 159 H330"/>
       <text x="340" y="155"><tspan font-weight="600">Chapters</tspan> · in file order</text>
       <text class="sm mu" x="340" y="173">numbered 1.  1)  01.  A.  IV.  or a dash  -</text>
-      <text class="sm mu" x="340" y="191">the list sets the names; the files set the text</text>
+      <text class="sm mu" x="340" y="191">a title in the chapter file wins over the list</text>
     </svg>
   </div>
   <div class="grid2">
     <div class="box"><h3>Chapter titles</h3><ul>
-      <li>With a contents file, titles come from its list. If a chapter file starts with the same title, it isn't shown twice.</li>
-      <li>Without one, each chapter's first line is its title.</li>
+      <li>A chapter file's own title always wins: a <code># Title</code> line, a <code>title:</code> header, or a short first line in a .txt. If it differs from the contents list, the list's name is ignored.</li>
+      <li>The name in the contents list is used only for chapters whose file has no title, and for missing chapters.</li>
+      <li>Without a contents file, each chapter's first line is its title.</li>
+      <li>Bold in a chapter title (<code># **Title**</code>) is ignored, so all titles look alike.</li>
       <li>A chapter can have its own subtitle and author, for anthologies by several writers.</li>
       <li>A header block in the contents file (<code>title:</code>, <code>author:</code>, <code>style:</code>) works too. <b>title.md</b> overrides the title, subtitle and author.</li>
     </ul></div>

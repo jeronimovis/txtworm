@@ -132,6 +132,15 @@ textarea.text{min-height:18em;resize:vertical;line-height:1.6;font-size:15.5px;f
 .story.drop-before{box-shadow:inset 0 3px 0 var(--accent)}
 .story.drop-after{box-shadow:inset 0 -3px 0 var(--accent)}
 .s-foot{display:flex;justify-content:flex-end;margin-top:12px}
+/* a section: a heading row between stories */
+.story.section{border-top:2px solid var(--ink);background:color-mix(in srgb,var(--accent) 6%,transparent)}
+.story.section .s-head{cursor:default;padding:12px 0 12px 0}
+.s-mark{font-family:var(--sans);font-size:10px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
+  border:1px solid currentColor;border-radius:3px;padding:2px 6px;flex:none}
+input.sec-title{flex:1;min-width:0;font-family:var(--display);font-weight:600;font-size:1.15rem;letter-spacing:-.01em;
+  background:transparent;border:1px solid transparent;padding:4px 8px}
+input.sec-title:hover{border-color:var(--rule)}
+input.sec-title:focus{background:var(--field);border-color:var(--accent)}
 .empty-note{color:var(--muted);font-style:italic;line-height:1.5;margin:0 0 4px}
 
 /* ---------- Pictures ---------- */
@@ -234,6 +243,7 @@ body.drop::after{content:attr(data-drop);position:fixed;inset:12px;border:2px da
       <ul class="stories" id="storyList"></ul>
       <div class="actions">
         <button class="btn sm" id="newStoryBtn"><svg class="i" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg><span data-t="newStory">New story</span></button>
+        <button class="btn sm" id="newSectionBtn"><svg class="i" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></svg><span data-t="newSection">New section</span></button>
         <button class="btn sm" id="addTextsBtn" data-t="addTexts">Add text files</button>
         <button class="btn sm" id="folderBtn" data-t="openFolder">Open a folder</button>
       </div>
@@ -319,6 +329,10 @@ const UI = {
     coverAdd:"Choose an image", coverChange:"Change", remove:"Remove",
     coverHint:"Drop an image here.", fullPage:"Full page", fullPageTip:"Shaped like an A5 page: it fills the whole page",
     secStories:"Stories", newStory:"New story", addTexts:"Add text files", openFolder:"Open a folder",
+    newSection:"New section", sectionMark:"Section", phSection:"Section title, e.g. I. The house", removeSection:"Remove section",
+    cNoSectionTitle: n => `Section ${n} has no title.`, cEmptySection: n => `The section “${n}” has no stories after it.`,
+    cSingleSections:"Single story leaves the sections out.",
+    cOldSections:"This index.html is older and doesn't know sections: it shows them as stories. Replace it with the latest TXTworm.",
     noStories:"No stories yet. Drop .md or .txt files anywhere on this page, open a folder, or start a new one.",
     phText:"Write or paste the story here. One paragraph per line.",
     textHint:"One paragraph per line · *italics* · **bold** · ## heading · --- scene break · [picture.png \"Caption\"] on a line of its own.",
@@ -366,6 +380,10 @@ const UI = {
     coverAdd:"Elegir una imagen", coverChange:"Cambiar", remove:"Quitar",
     coverHint:"Suelta una imagen aquí.", fullPage:"Página entera", fullPageTip:"Tiene forma de página A5: ocupa la página entera",
     secStories:"Cuentos", newStory:"Cuento nuevo", addTexts:"Agregar textos", openFolder:"Abrir una carpeta",
+    newSection:"Sección nueva", sectionMark:"Sección", phSection:"Título de la sección, p. ej. I. La casa", removeSection:"Quitar sección",
+    cNoSectionTitle: n => `La sección ${n} no tiene título.`, cEmptySection: n => `La sección «${n}» no tiene cuentos después.`,
+    cSingleSections:"Un solo cuento deja afuera las secciones.",
+    cOldSections:"Este index.html es anterior y no conoce las secciones: las muestra como cuentos. Cámbialo por el TXTworm más reciente.",
     noStories:"Todavía no hay cuentos. Suelta archivos .md o .txt en cualquier parte de la página, abre una carpeta o empieza uno nuevo.",
     phText:"Escribe o pega el cuento aquí. Un párrafo por línea.",
     textHint:"Un párrafo por línea · *cursiva* · **negrita** · ## subtítulo · --- cambio de escena · [imagen.png \"Epígrafe\"] sola en una línea.",
@@ -414,6 +432,7 @@ const ICON = {
   down:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   chev:'<svg class="i" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>',
   pic:'<svg class="i" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="14" rx="1.5"/><circle cx="9" cy="10" r="1.6"/><path d="M20.5 16l-5-5-8 8"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg>',
   brk:'<svg class="i" viewBox="0 0 24 24"><path d="M5 12h.01M12 12h.01M19 12h.01" stroke-width="3"/></svg>',
   moon:'<svg class="i" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>',
   sun:'<svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2M12 19.5v2M4.6 4.6l1.4 1.4M18 18l1.4 1.4M2.5 12h2M19.5 12h2M4.6 19.4 6 18M18 6l1.4-1.4"/></svg>',
@@ -427,8 +446,16 @@ let S = blank();
 let reader = null;            // { html, hooks }
 const openIds = new Set();    // stories shown open
 const newStory = (o = {}) => ({ id: uid(), title:"", subtitle:"", author:"", text:"", cover:null, ...o });
-const active = () => S.mode === "single" ? S.stories.slice(0, 1) : S.stories;
-const hasContent = () => S.mode === "single" ? !!(S.stories[0] && S.stories[0].text.trim()) : S.stories.length > 0;
+/* S.stories holds stories and sections (section: true) in book order */
+const newSection = (title = "") => ({ id: uid(), section: true, title, subtitle:"", author:"", text:"", cover:null });
+const tales = () => S.stories.filter(s => !s.section);
+const sections = () => S.stories.filter(s => s.section);
+/* a TXTworm that reads "## heading" lines in content.md as sections */
+const knowsSections = () => !!reader && reader.html.includes("toc-part");
+const firstTale = () => tales()[0];
+const taleNo = s => tales().indexOf(s);
+const active = () => S.mode === "single" ? tales().slice(0, 1) : tales();
+const hasContent = () => S.mode === "single" ? !!(firstTale() && firstTale().text.trim()) : tales().length > 0;
 const bookTitle = () => S.title.trim() || t("untitled");
 const storyTitle = (s, i) => (s.title || "").trim() || t("storyN", i + 1);
 const wordCount = s => (String(s || "").match(/\S+/g) || []).length;
@@ -536,17 +563,21 @@ function buildFiles(){
   const by = isSpanish(active().map(s => s.text).join(" ") + " " + S.title) ? "Por" : "By";
   if (S.cover) files.push({ path: "cover." + S.cover.ext, data: S.cover.blob });
   if (S.mode === "single"){
-    const s = S.stories[0] || newStory();
+    const s = firstTale() || newStory();
     files.push({ path: "text.md", data: styleHead() + headLines(bookTitle(), S.subtitle.trim(), S.author.trim(), by) + bodyText(s.text) });
     for (const [r] of use) if (pool.has(r)) files.push({ path: r, data: pool.get(r).blob });
   } else {
-    const w = S.stories.length >= 100 ? 3 : 2;
+    const list = tales(), w = list.length >= 100 ? 3 : 2;
     let c = styleHead() + bookTitle() + "\n";
     if (S.subtitle.trim()) c += S.subtitle.trim() + "\n";
     if (S.author.trim()) c += by + " " + S.author.trim() + "\n";
-    c += "\n" + S.stories.map((s, i) => `${i + 1}. ${storyTitle(s, i)}`).join("\n") + "\n";
+    // sections are "## heading" lines in the contents list, before their first story
+    let n = 0;
+    c += "\n" + S.stories.map(s => s.section
+      ? (s.title.trim() ? "\n## " + s.title.trim() : null)
+      : `${++n}. ${storyTitle(s, n - 1)}`).filter(x => x != null).join("\n").replace(/^\n/, "") + "\n";
     files.push({ path: "content.md", data: c });
-    S.stories.forEach((s, i) => {
+    list.forEach((s, i) => {
       const d = pad(i + 1, w) + "/";
       files.push({ path: d + "text.md", data: headLines(storyTitle(s, i), s.subtitle.trim(), s.author.trim(), isSpanish(s.title + " " + s.text) ? "Por" : "By") + bodyText(s.text) });
       if (s.cover) files.push({ path: d + "cover." + s.cover.ext, data: s.cover.blob });
@@ -657,11 +688,13 @@ function parseStory(raw, name){
 }
 function parseContents(raw){
   const { meta: fm, text } = frontMatter(raw);
-  const meta = { title: fm.title || "", subtitle: fm.subtitle || "", author: fm.author || "", style: fm.style || "" }, items = [];
+  const meta = { title: fm.title || "", subtitle: fm.subtitle || "", author: fm.author || "", style: fm.style || "" }, items = [], secs = [];
   const strip = s => s.replace(/^[*_]+|[*_]+$/g, "").trim();
   for (const r of text.split("\n")){
+    const head = /^#{1,6}\s+/.test(r.trim());
     const line = r.trim().replace(/^#{1,6}\s+/, ""); if (!line) continue;
     if (!meta.title){ meta.title = strip(line); continue; }
+    if (head){ secs.push({ at: items.length, title: strip(line) }); continue; }
     const m = line.match(/^(\d{1,3}|[a-zA-Z]|[ivxlc]{1,6}|[IVXLC]{1,6})[.)]\s+(.+)$/), b = line.match(/^[-*+•]\s+(.+)$/);
     if (m) items.push(strip(m[2])); else if (b) items.push(strip(b[1]));
     else if (!items.length){
@@ -669,7 +702,7 @@ function parseContents(raw){
       else if (!meta.subtitle) meta.subtitle = strip(line);
     }
   }
-  return { meta, items };
+  return { meta, items, secs };
 }
 const STYLE_KEYS = ["book", "academic", "editorial", "concrete", "modern"];
 
@@ -692,11 +725,11 @@ async function importEntries(entries){
   if (html){ const ok = await setReader(await html.file.text(), true); if (ok) report.push("index.html"); }
 
   const wasEmpty = !S.stories.length && !S.title;
-  let items = [];
+  let items = [], secs = [];
   metas.sort((a, b) => /^title\./i.test(a.path) - /^title\./i.test(b.path));   // content first, title.md wins
   for (const m of metas){
     const c = parseContents(await m.file.text());
-    if (c.items.length) items = c.items;
+    if (c.items.length){ items = c.items; secs = c.secs; }
     for (const k of ["title", "subtitle", "author"]) if (c.meta[k] && (!S[k] || /^title\./i.test(m.path))) S[k] = c.meta[k];
     if (c.meta.style && STYLE_KEYS.includes(c.meta.style.toLowerCase()) && !S.style) S.style = c.meta.style.toLowerCase();
   }
@@ -710,15 +743,23 @@ async function importEntries(entries){
     if (!p.found && items[k]) p.title = items[k];
     const st = newStory({ title: p.title, subtitle: p.subtitle, author: p.author, text: p.text });
     st._dir = dirOf(e.path);
-    if (S.mode === "single" && !S.stories.length){
+    if (S.mode === "single" && !tales().length){
       if (!S.title) S.title = p.title;
       if (!S.subtitle) S.subtitle = p.subtitle;
       if (!S.author) S.author = p.author;
     }
-    if (S.mode === "single" && S.stories.length === 1 && !S.stories[0].text.trim()){ S.stories[0].text = p.text; S.stories[0]._dir = st._dir; fresh.push(S.stories[0]); continue; }
+    const only = firstTale();
+    if (S.mode === "single" && tales().length === 1 && !only.text.trim()){ only.text = p.text; only._dir = st._dir; fresh.push(only); continue; }
     S.stories.push(st); fresh.push(st);
   }
   if (fresh.length) report.push(t("nStories", fresh.length));
+  // sections from a TXTworm book's content.md go back in front of their first story
+  if (S.mode === "book" && secs.length && fresh.length){
+    secs.forEach(x => {
+      const sec = newSection(x.title), before = fresh[x.at];
+      if (before) S.stories.splice(S.stories.indexOf(before), 0, sec); else S.stories.push(sec);
+    });
+  }
 
   let picCount = 0;
   for (const e of imgs){
@@ -836,7 +877,7 @@ const scheduleSave = () => { if (!loaded) return; clearTimeout(saveTimer); saveT
 async function saveNow(){
   const im = c => c ? { blob: c.blob, name: c.name } : null;
   const pack = { v: 1, mode: S.mode, title: S.title, subtitle: S.subtitle, author: S.author, style: S.style, cover: im(S.cover),
-    stories: S.stories.map(s => ({ id: s.id, title: s.title, subtitle: s.subtitle, author: s.author, text: s.text, cover: im(s.cover) })),
+    stories: S.stories.map(s => ({ id: s.id, section: !!s.section, title: s.title, subtitle: s.subtitle, author: s.author, text: s.text, cover: im(s.cover) })),
     pics: S.pics.map(p => ({ name: p.name, blob: p.blob })), reader: reader ? reader.html : null };
   try{ await DB.set("project", pack); $("#savedNote").textContent = t("saved"); }
   catch{ $("#savedNote").textContent = t("notSaved"); }
@@ -850,7 +891,7 @@ async function loadSaved(){
   S.mode = p.mode === "single" ? "single" : "book";
   for (const k of ["title", "subtitle", "author", "style"]) S[k] = p[k] || "";
   S.cover = await cov(p.cover);
-  for (const s of p.stories || []) S.stories.push(newStory({ id: s.id || uid(), title: s.title || "", subtitle: s.subtitle || "", author: s.author || "", text: s.text || "", cover: await cov(s.cover) }));
+  for (const s of p.stories || []) S.stories.push(s.section ? { ...newSection(s.title || ""), id: s.id || uid() } : newStory({ id: s.id || uid(), title: s.title || "", subtitle: s.subtitle || "", author: s.author || "", text: s.text || "", cover: await cov(s.cover) }));
   for (const x of p.pics || []){ const im = await makeImg(x.blob, x.name); if (im) S.pics.push(im); }
   if (p.reader) reader = { html: p.reader, hooks: p.reader.includes("txtworm:open") };
 }
@@ -886,7 +927,7 @@ function renderMode(){
   $("#bookHeading").textContent = t(single ? "secStory" : "secBook");
   $("#fTitle").placeholder = t(single ? "phSingleTitle" : "phBookTitle");
   $("#secStories").hidden = single; $("#secText").hidden = !single;
-  const ta = $("#singleText"), s = S.stories[0];
+  const ta = $("#singleText"), s = firstTale();
   if (single && document.activeElement !== ta){ ta.value = s ? s.text : ""; grow(ta); }
 }
 function fillFields(){
@@ -975,37 +1016,25 @@ $("#editPane").addEventListener("scroll", closePop, { passive: true });
 /* ---------- Stories ---------- */
 function renderStories(){
   const ul = $("#storyList"); ul.replaceChildren();
-  $("#storyCount").textContent = S.stories.length ? S.stories.length : "";
+  const n = tales().length;
+  $("#storyCount").textContent = n ? n : "";
   $("#noStories").hidden = S.stories.length > 0;
-  S.stories.forEach((s, i) => ul.append(storyCard(s, i)));
+  S.stories.forEach((s, i) => ul.append(s.section ? sectionCard(s, i) : storyCard(s, i)));
 }
-function storyHead(li, s, i){
-  li.querySelector(".s-num").textContent = pad(i + 1, S.stories.length >= 100 ? 3 : 2);
+/* i: the story's place among the stories alone (sections don't count) */
+function storyHead(li, s){
+  const i = taleNo(s);
+  li.querySelector(".s-num").textContent = pad(i + 1, tales().length >= 100 ? 3 : 2);
   const tt = li.querySelector(".s-title"); tt.textContent = storyTitle(s, i); tt.classList.toggle("empty", !s.title.trim());
   li.querySelector(".s-meta").textContent = [s.author.trim(), t("words", wordCount(s.text))].filter(Boolean).join(" · ");
 }
 let dragId = null;
-function storyCard(s, i){
-  const open = openIds.has(s.id);
-  const li = el("li", "story" + (open ? " open" : "")); li.dataset.id = s.id;
-  const head = el("div", "s-head");
-  head.innerHTML = `<span class="s-grip" title="${esc(t("drag"))}">${ICON.grip}</span><span class="s-num"></span>`
-    + (s.cover ? `<img class="s-thumb" src="${s.cover.url}" alt="">` : "")
-    + `<div class="s-main"><div class="s-title"></div><div class="s-meta"></div></div>`
-    + `<span class="s-btns"><button class="mini up" title="${esc(t("moveUp"))}" aria-label="${esc(t("moveUp"))}">${ICON.up}</button>`
-    + `<button class="mini down" title="${esc(t("moveDown"))}" aria-label="${esc(t("moveDown"))}">${ICON.down}</button>`
-    + `<button class="mini chev" title="${esc(t("openClose"))}" aria-label="${esc(t("openClose"))}" aria-expanded="${open}">${ICON.chev}</button></span>`;
-  li.append(head); storyHead(li, s, i);
+/* Up / down buttons and dragging by the handle, shared by stories and sections. i: place in S.stories */
+function movable(li, head, s, i){
   const move = d => { const j = i + d; if (j < 0 || j >= S.stories.length) return; [S.stories[i], S.stories[j]] = [S.stories[j], S.stories[i]]; changed(true); };
   head.querySelector(".up").disabled = i === 0; head.querySelector(".down").disabled = i === S.stories.length - 1;
   head.querySelector(".up").onclick = e => { e.stopPropagation(); move(-1); };
   head.querySelector(".down").onclick = e => { e.stopPropagation(); move(1); };
-  head.onclick = e => {
-    if (e.target.closest(".up,.down,.s-grip")) return;
-    openIds.has(s.id) ? openIds.delete(s.id) : openIds.add(s.id);
-    li.replaceWith(storyCard(s, S.stories.indexOf(s)));
-  };
-  // reordering by dragging the handle
   const grip = head.querySelector(".s-grip");
   grip.addEventListener("pointerdown", () => { li.draggable = true; });
   grip.addEventListener("pointerup", () => { li.draggable = false; });
@@ -1024,6 +1053,40 @@ function storyCard(s, i){
     let to = S.stories.indexOf(s) + (after ? 1 : 0); S.stories.splice(to, 0, m);
     dragId = null; changed(true);
   });
+}
+function sectionCard(s, i){
+  const li = el("li", "story section"); li.dataset.id = s.id;
+  const head = el("div", "s-head");
+  head.innerHTML = `<span class="s-grip" title="${esc(t("drag"))}">${ICON.grip}</span><span class="s-mark">${esc(t("sectionMark"))}</span>`
+    + `<input type="text" class="sec-title" autocomplete="off">`
+    + `<span class="s-btns"><button class="mini up" title="${esc(t("moveUp"))}" aria-label="${esc(t("moveUp"))}">${ICON.up}</button>`
+    + `<button class="mini down" title="${esc(t("moveDown"))}" aria-label="${esc(t("moveDown"))}">${ICON.down}</button>`
+    + `<button class="mini rm" title="${esc(t("removeSection"))}" aria-label="${esc(t("removeSection"))}">${ICON.x}</button></span>`;
+  li.append(head);
+  const inp = head.querySelector(".sec-title");
+  inp.value = s.title; inp.placeholder = t("phSection");
+  inp.oninput = () => { s.title = inp.value; changed(false); };
+  head.querySelector(".rm").onclick = e => { e.stopPropagation(); S.stories.splice(S.stories.indexOf(s), 1); changed(true); };
+  movable(li, head, s, i);
+  return li;
+}
+function storyCard(s, i){
+  const open = openIds.has(s.id);
+  const li = el("li", "story" + (open ? " open" : "")); li.dataset.id = s.id;
+  const head = el("div", "s-head");
+  head.innerHTML = `<span class="s-grip" title="${esc(t("drag"))}">${ICON.grip}</span><span class="s-num"></span>`
+    + (s.cover ? `<img class="s-thumb" src="${s.cover.url}" alt="">` : "")
+    + `<div class="s-main"><div class="s-title"></div><div class="s-meta"></div></div>`
+    + `<span class="s-btns"><button class="mini up" title="${esc(t("moveUp"))}" aria-label="${esc(t("moveUp"))}">${ICON.up}</button>`
+    + `<button class="mini down" title="${esc(t("moveDown"))}" aria-label="${esc(t("moveDown"))}">${ICON.down}</button>`
+    + `<button class="mini chev" title="${esc(t("openClose"))}" aria-label="${esc(t("openClose"))}" aria-expanded="${open}">${ICON.chev}</button></span>`;
+  li.append(head); storyHead(li, s);
+  head.onclick = e => {
+    if (e.target.closest(".up,.down,.s-grip")) return;
+    openIds.has(s.id) ? openIds.delete(s.id) : openIds.add(s.id);
+    li.replaceWith(storyCard(s, S.stories.indexOf(s)));
+  };
+  movable(li, head, s, i);
   if (!open) return li;
 
   const body = el("div", "s-body");
@@ -1040,7 +1103,7 @@ function storyCard(s, i){
   li.append(body);
   const bind = (sel, key, ph) => {
     const x = body.querySelector(sel); x.value = s[key]; if (ph) x.placeholder = t(ph);
-    x.oninput = () => { s[key] = x.value; storyHead(li, s, S.stories.indexOf(s)); changed(false); };
+    x.oninput = () => { s[key] = x.value; storyHead(li, s); changed(false); };
     return x;
   };
   bind(".f-title", "title", "phStoryTitle"); bind(".f-sub", "subtitle", "phOptional"); bind(".f-author", "author", "phOptional");
@@ -1055,7 +1118,7 @@ function storyCard(s, i){
     else if (th) th.remove();
   });
   body.querySelector(".s-foot button").onclick = () => {
-    if ((s.text.trim() || s.title.trim()) && !confirm(t("removeStoryQ", storyTitle(s, S.stories.indexOf(s))))) return;
+    if ((s.text.trim() || s.title.trim()) && !confirm(t("removeStoryQ", storyTitle(s, taleNo(s))))) return;
     drop(s.cover); S.stories.splice(S.stories.indexOf(s), 1); openIds.delete(s.id); changed(true);
   };
   return li;
@@ -1066,7 +1129,7 @@ function renderPics(){
   const g = $("#picGrid"); g.replaceChildren();
   $("#picCount").textContent = S.pics.length ? S.pics.length : "";
   g.hidden = !S.pics.length;
-  const use = usage(), w = S.stories.length >= 100 ? 3 : 2;
+  const use = usage(), w = tales().length >= 100 ? 3 : 2;
   S.pics.forEach(p => {
     const d = el("div", "pic");
     d.innerHTML = `<div class="im"><img alt=""></div><div class="nm"></div><div class="us"></div><div class="pa"><button class="linkbtn rn"></button><button class="linkbtn quiet rm"></button></div>`;
@@ -1093,8 +1156,9 @@ function renderPics(){
 /* ---------- Reader, checks, zip list ---------- */
 function renderReader(){
   const box = $("#readerStatus");
-  box.className = "status " + (!reader ? "warn" : reader.hooks ? "ok" : "warn");
-  $("#readerText").textContent = !reader ? t("readerNone") : reader.hooks ? t("readerOk") : t("readerOld");
+  const old = !!reader && reader.hooks && S.mode === "book" && sections().length && !knowsSections();
+  box.className = "status " + (!reader || !reader.hooks || old ? "warn" : "ok");
+  $("#readerText").textContent = !reader ? t("readerNone") : !reader.hooks ? t("readerOld") : old ? t("cOldSections") : t("readerOk");
   $("#readerBtn").textContent = reader ? t("replaceReader") : t("chooseReader");
   $("#readerRemove").hidden = !reader;
 }
@@ -1102,17 +1166,30 @@ function checks(){
   const w = [];
   if (!S.title.trim()) w.push(t(S.mode === "single" ? "cNoTitleS" : "cNoTitle"));
   if (S.mode === "book"){
-    if (!S.stories.length) w.push(t("cNoStories"));
-    S.stories.forEach((s, i) => { if (!s.title.trim()) w.push(t("cNoStoryTitle", i + 1)); else if (!s.text.trim()) w.push(t("cEmpty", storyTitle(s, i))); });
+    if (!tales().length) w.push(t("cNoStories"));
+    let sn = 0;
+    S.stories.forEach((s, k) => {
+      if (s.section){
+        sn++;
+        if (!s.title.trim()) w.push(t("cNoSectionTitle", sn));
+        else { const nx = S.stories[k + 1]; if (!nx || nx.section) w.push(t("cEmptySection", s.title.trim())); }
+        return;
+      }
+      const i = taleNo(s);
+      if (!s.title.trim()) w.push(t("cNoStoryTitle", i + 1)); else if (!s.text.trim()) w.push(t("cEmpty", storyTitle(s, i)));
+    });
   } else {
-    if (!S.stories[0] || !S.stories[0].text.trim()) w.push(t("cNoText"));
-    if (S.stories.length > 1) w.push(t("cSingleMany", S.stories.length - 1));
+    const f = firstTale();
+    if (!f || !f.text.trim()) w.push(t("cNoText"));
+    if (tales().length > 1) w.push(t("cSingleMany", tales().length - 1));
+    if (sections().length) w.push(t("cSingleSections"));
   }
   const names = new Set(S.pics.map(p => p.name));
   active().forEach((s, i) => picRefs(s.text).forEach(r => { if (!names.has(r)) w.push(t("cMissingPic", S.mode === "single" ? bookTitle() : storyTitle(s, i), r)); }));
   const used = usage(), unused = S.pics.filter(p => !used.has(p.name)).length;
   if (unused) w.push(t("cUnused", unused));
   if (!reader) w.push(t("cNoReader"));
+  else if (S.mode === "book" && sections().length && !knowsSections()) w.push(t("cOldSections"));
   return w;
 }
 function renderChecks(){
@@ -1145,14 +1222,14 @@ $("#fSub").oninput = e => { S.subtitle = e.target.value; changed(false); };
 $("#fAuthor").oninput = e => { S.author = e.target.value; changed(false); };
 $("#fStyle").onchange = e => { S.style = e.target.value; changed(false); schedulePreview(50); };
 $("#singleText").addEventListener("input", e => {
-  if (!S.stories.length) S.stories.push(newStory());
-  S.stories[0].text = e.target.value; grow(e.target); changed(false);
+  if (!firstTale()) S.stories.push(newStory());
+  firstTale().text = e.target.value; grow(e.target); changed(false);
 });
 const setMode = m => {
   if (S.mode === m) return;
   S.mode = m; firstSend = true;
   // a single story with no title of its own takes the first story's title, subtitle and author
-  const s = S.stories[0];
+  const s = firstTale();
   if (m === "single" && s && !S.title.trim()){ S.title = s.title; if (!S.subtitle.trim()) S.subtitle = s.subtitle; if (!S.author.trim()) S.author = s.author; fillFields(); }
   changed(true);
 };
@@ -1161,6 +1238,10 @@ $("#modeSingle").onclick = () => setMode("single");
 const setTab = k => { document.body.dataset.tab = k; $("#tabEdit").setAttribute("aria-pressed", k === "edit"); $("#tabPreview").setAttribute("aria-pressed", k === "preview"); };
 $("#tabEdit").onclick = () => setTab("edit");
 $("#tabPreview").onclick = () => setTab("preview");
+$("#newSectionBtn").onclick = () => {
+  const s = newSection(); S.stories.push(s); changed(true);
+  const li = document.querySelector(`.story[data-id="${s.id}"]`); if (li){ li.scrollIntoView({ block: "center", behavior: "smooth" }); li.querySelector(".sec-title").focus({ preventScroll: true }); }
+};
 $("#newStoryBtn").onclick = () => {
   const s = newStory(); S.stories.push(s); openIds.add(s.id); changed(true);
   const li = document.querySelector(`.story[data-id="${s.id}"]`); if (li){ li.scrollIntoView({ block: "center", behavior: "smooth" }); li.querySelector(".f-title").focus({ preventScroll: true }); }

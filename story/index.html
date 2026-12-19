@@ -186,6 +186,17 @@ figure.cover img,figure.chapter-cover img{display:block;width:100%;height:auto}
 .chapter-head .orn{margin-top:.9em;width:min(6em,40%)}
 .chapter-cover{margin:0 0 2em}
 
+/* ---------- Sections (parts of a book) ---------- */
+.part-head{text-align:center;hyphens:none}
+.part-title{font-family:var(--font-display);font-weight:var(--head-weight);font-size:var(--chapter-title-size);
+  line-height:1.1;margin:0;text-wrap:balance}
+.part-head .orn{margin-top:.9em;width:min(6em,40%)}
+.toc-part{text-indent:0;text-align:left;hyphens:none;margin:1.4em 0 .6em;line-height:1.3;
+  font-family:var(--font-display);font-variant:small-caps;letter-spacing:.08em;font-size:1.05em;color:var(--accent)}
+.toc-heading + .toc-part{margin-top:0}
+.toc-part a{color:inherit;text-decoration:none}
+.toc-part a:hover{text-decoration:underline;text-underline-offset:.2em}
+
 /* ---------- Contents ---------- */
 .toc-heading{font-family:var(--font-display);font-weight:var(--head-weight);font-size:1.55em;text-align:center;
   margin:0 0 1.1em;hyphens:none}
@@ -209,6 +220,8 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 #column .toc-dots,#column .toc-page{display:none}
 #column .chapter{padding-top:7em}
 #column .chapter-head{margin-bottom:2.6em}
+#column .part{padding:9em 0 1em}
+#column .part + .chapter{padding-top:5em}
 
 /* ---------- A5 pages ---------- */
 #pages{padding:84px 0 60px}
@@ -242,6 +255,8 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 .page .chapter-head{padding-top:16mm;margin-bottom:9mm}
 .page .chapter-cover + .chapter-head{padding-top:2mm;margin-bottom:6mm}
 .page .toc-heading{padding-top:16mm;margin-bottom:8mm}
+.page.part-page .page-body{display:flex;flex-direction:column;justify-content:center}
+.page.part-page .part-head{margin-bottom:14mm}
 
 /* ---------- Welcome & drop ---------- */
 #welcome{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;
@@ -266,6 +281,10 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 #welcome .langs button:hover{color:var(--ink)}
 #welcome .langs button[aria-pressed=true]{color:var(--ink);text-decoration:underline;text-decoration-color:var(--accent);text-underline-offset:.3em}
 #welcome .msg{color:var(--accent);font-style:normal;font-size:1rem;margin:1.2rem 0 0}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);z-index:12;max-width:calc(100vw - 24px);
+  padding:.6em 1.1em;border-radius:999px;background:var(--chrome);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border:1px solid var(--rule);box-shadow:0 4px 18px rgba(0,0,0,.1);color:var(--accent);font-family:var(--font-ui);font-size:15px;text-align:center}
+:root[data-style=concrete] .toast{border-radius:0}
 #loading{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;color:var(--muted);
   font-style:italic;font-size:1.1rem;opacity:0;animation:fadein .3s .5s forwards}
 @keyframes fadein{to{opacity:1}}
@@ -275,8 +294,9 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 
 /* ---------- Print ---------- */
 @media print{
-  :root,:root[data-theme=dark]{--bg:#fff;--paper:#fff;--ink:#000;--muted:#555;--rule:#ccc;--s:1!important}
-  .bar{display:none}
+  /* html:root[…] outranks every style's own colours, light or dark: paper is always white */
+  :root,html:root[data-style],html:root[data-style][data-theme]{--bg:#fff;--paper:#fff;--ink:#000;--muted:#555;--rule:#ccc;--s:1!important}
+  .bar,.menu,.toast{display:none!important}
   body,body.a5{background:#fff}
   #pages{padding:0}
   .slot{margin:0;break-after:page;page-break-after:always}
@@ -285,6 +305,7 @@ a.toc-row:hover .toc-title{color:var(--accent)}
   #column{padding:0;max-width:none;font-size:calc(var(--fsA5) * var(--text-scale))}
   #column .chapter{break-before:page;padding-top:0}
   #column .toc{break-before:page}
+  #column .part{break-before:page;padding-top:35%}
 }
 </style>
 <style id="pageRule">@page{size:A5;margin:0}</style>
@@ -358,6 +379,8 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 :root[data-style=academic] .toc-num{font-family:var(--font-body);font-weight:600}
 :root[data-style=academic] .page-head{font-variant:normal;font-style:italic;letter-spacing:0;font-size:calc(var(--fsA5) * .85)}
 :root[data-style=academic] .prose .fin{text-align:right;color:var(--ink);font-size:.9em}
+:root[data-style=academic] .part-head{text-align:left}
+:root[data-style=academic] .toc-part{font-variant:normal;letter-spacing:0;font-weight:600;font-family:var(--font-body)}
 
 /* ---------- STYLE: editorial — a magazine feature ---------- */
 :root[data-style=editorial]{
@@ -395,6 +418,10 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 :root[data-style=editorial] :is(.page-head,.page-num){font-variant:normal;text-transform:uppercase;letter-spacing:.18em;
   font-size:calc(var(--fsA5) * .6);font-weight:600}
 :root[data-style=editorial] .prose .fin{text-align:left;font-size:.7em}
+:root[data-style=editorial] .part-head{text-align:left;border-top:1px solid var(--ink);padding-top:.7em}
+:root[data-style=editorial] .part-head .orn{display:none}
+:root[data-style=editorial] .part-title{letter-spacing:-.03em;line-height:1.02}
+:root[data-style=editorial] .toc-part{font-family:var(--font-label);font-variant:normal;text-transform:uppercase;font-weight:700;font-size:.72em;letter-spacing:.16em}
 
 /* ---------- STYLE: concrete — brutalist ---------- */
 :root[data-style=concrete]{
@@ -441,6 +468,10 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 :root[data-style=concrete] :is(.page-head,.page-num){font-family:var(--font-label);font-variant:normal;text-transform:uppercase;
   letter-spacing:.04em;color:var(--ink);font-size:calc(var(--fsA5) * .66)}
 :root[data-style=concrete] .prose .fin{text-align:left;color:var(--accent);font-size:.9em}
+:root[data-style=concrete] .part-head{text-align:left;border-top:6px solid var(--ink);padding-top:.5em}
+:root[data-style=concrete] .part-head .orn{display:none}
+:root[data-style=concrete] .part-title{text-transform:uppercase;letter-spacing:-.01em;line-height:1}
+:root[data-style=concrete] .toc-part{font-family:var(--font-label);font-variant:normal;text-transform:uppercase;font-weight:700;letter-spacing:.04em;font-size:.85em}
 
 /* ---------- STYLE: modern — sans serif, deep green, sage and coral ---------- */
 :root[data-style=modern]{
@@ -479,6 +510,8 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 :root[data-style=modern] :is(.page-head,.page-num){font-variant:normal;text-transform:uppercase;letter-spacing:.18em;
   font-weight:600;font-size:calc(var(--fsA5) * .6)}
 :root[data-style=modern] .prose .fin{font-size:.6em}
+:root[data-style=modern] .part-title{letter-spacing:-.035em;line-height:1.02}
+:root[data-style=modern] .toc-part{font-variant:normal;text-transform:uppercase;font-weight:700;font-size:.75em;letter-spacing:.16em}
 
 </style>
 </head>
@@ -521,6 +554,7 @@ a.toc-row:hover .toc-title{color:var(--accent)}
 </div>
 <div class="menu" id="styleMenu" role="menu" aria-label="Style" hidden></div>
 <div id="loading">Opening…</div>
+<p class="toast" id="toast" role="status" hidden></p>
 
 <section id="editor" role="dialog" aria-modal="true" hidden>
   <div class="ed-bar">
@@ -632,6 +666,7 @@ const UI = {
     needFolder:"To read the chapters, open the whole folder (folder button), not just this file.",
     noChapters:"No chapter files were found next to this page. Name them 1.md, 01.md or a.md (or .txt), or put each in a numbered folder as 1/text.md.",
     controls:"Reader controls", imgMissing:"Image not found: ", imgFolder:"Open the folder to see it.", fileMissing:"File not found: ", untitled:"Untitled",
+    exportAs:"Export", epubTitle:"Download as an e-book (Ctrl+Alt+S)", htmlTitle:"Download as a web page (Ctrl+S)",
   },
   es: {
     openStory:"Abrir un cuento", dropHint:"Suelta un archivo .md o .txt, o una carpeta entera, en cualquier parte de esta página.",
@@ -649,6 +684,7 @@ const UI = {
     needFolder:"Para leer los capítulos, abre la carpeta entera (botón de carpeta), no solo este archivo.",
     noChapters:"No se encontraron capítulos junto a esta página. Nómbralos 1.md, 01.md o a.md (o .txt), o pon cada uno en una carpeta numerada, como 1/text.md.",
     controls:"Controles de lectura", imgMissing:"Imagen no encontrada: ", imgFolder:"Abre la carpeta para verla.", fileMissing:"Archivo no encontrado: ", untitled:"Sin título",
+    exportAs:"Exportar", epubTitle:"Descargar como libro electrónico (Ctrl+Alt+S)", htmlTitle:"Descargar como página web (Ctrl+S)",
   },
 };
 /* The reader's language: their choice in the menu, else the browser's main language, else English */
@@ -660,7 +696,7 @@ function applyUI(){
   const t = T(), ui = uiLang();
   const title = (sel, v) => { const e = $(sel); e.title = v; if (e.hasAttribute("aria-label")) e.setAttribute("aria-label", v.replace(/\s*[(（].*$/, "")); };
   const text = (sel, v) => { $(sel).textContent = v; };
-  [$("#bar"), $("#welcome"), $("#openMenu"), $("#editor"), $("#styleMenu"), $("#loading")].forEach(e => e.lang = ui);
+  [$("#bar"), $("#welcome"), $("#openMenu"), $("#editor"), $("#styleMenu"), $("#loading"), $("#toast")].forEach(e => e.lang = ui);
   // toolbar
   $("#bar").setAttribute("aria-label", t.controls);
   $("#editor").setAttribute("aria-label", t.editTitle.replace(/\s*\(.*$/, ""));
@@ -894,7 +930,7 @@ const words = lang => WORDS[lang] || WORDS.en;
 
 function frontMatter(text){
   const meta = {};
-  text = text.replace(/^﻿/,"").replace(/\r\n?/g,"\n");
+  text = text.replace(/^\uFEFF/,"").replace(/\r\n?/g,"\n");
   const fm = text.match(/^---\n([\s\S]*?)\n---\n?/);
   if (fm){
     fm[1].split("\n").forEach(l => { const m = l.match(/^(\w+)\s*:\s*(.*)$/); if (m) meta[m[1].toLowerCase()] = m[2].trim().replace(/^["']|["']$/g,""); });
@@ -945,16 +981,20 @@ function parseDoc(raw, name, o = {}){
 
 /* ---------- A book's contents / title file ----------
    First line: the title. Then optional subtitle and "By …" lines.
-   Then a list: "1. Name", "01) Name", "A. Name", "IV. Name" or "- Name".        */
+   Then a list: "1. Name", "01) Name", "A. Name", "IV. Name" or "- Name".
+   A heading line among them ("## Part one") starts a section of the book:
+   it opens before the next item in the list.                                     */
 function parseContents(raw){
   const { meta: fm, text } = frontMatter(raw);
   const meta = { title: fm.title || null, subtitle: fm.subtitle || null, author: fm.author || null, style: fm.style || null };
   const strip = s => s.replace(/^[*_]+|[*_]+$/g,"").trim();
-  const items = [];
+  const items = [], sections = [];
   for (const raw of text.split("\n")){
+    const head = /^#{1,6}\s+/.test(raw.trim());
     const line = raw.trim().replace(/^#{1,6}\s+/, "");
     if (!line) continue;
     if (!meta.title){ meta.title = strip(line); continue; }
+    if (head){ sections.push({ at: items.length, title: strip(line) }); continue; }
     const m = line.match(/^(\d{1,3}|[a-zA-Z]|[ivxlc]{1,6}|[IVXLC]{1,6})[.)]\s+(.+)$/);
     const b = line.match(/^[-*+•]\s+(.+)$/);
     if (m) items.push({ label: m[1].replace(/^0+(?=\d)/,""), title: strip(m[2]) });
@@ -964,7 +1004,7 @@ function parseContents(raw){
       else if (!meta.subtitle) meta.subtitle = strip(line);
     }
   }
-  return { meta, items };
+  return { meta, items, sections };
 }
 
 /* =====================================================================
@@ -1124,8 +1164,8 @@ async function loadSingle(src, { text, name }){
 
 async function loadBook(src, contents, titleFile, found){
   const meta = { title:null, subtitle:null, author:null, style:null };
-  let names = [];
-  if (contents){ const c = parseContents(contents.text); names = c.items; for (const k in meta) if (c.meta[k]) meta[k] = c.meta[k]; }
+  let names = [], sections = [];
+  if (contents){ const c = parseContents(contents.text); names = c.items; sections = c.sections; for (const k in meta) if (c.meta[k]) meta[k] = c.meta[k]; }
   if (titleFile){ const t = parseContents(titleFile.text); for (const k in meta) if (t.meta[k]) meta[k] = t.meta[k]; }
   found = found || await findChapters(src, names.length);
 
@@ -1153,7 +1193,7 @@ async function loadBook(src, contents, titleFile, found){
   if (!chapters.some(c => !c.missing)){
     notice = src.kind === "files" ? "needFolder" : "noChapters";   // translated when shown
   }
-  doc = { kind:"book", meta, cover, chapters, notice, fallbackTitle: src.name };
+  doc = { kind:"book", meta, cover, chapters, sections, notice, fallbackTitle: src.name };
   if (!hosted) store.del("reader.doc");
   return true;
 }
@@ -1227,7 +1267,11 @@ function buildModel(){
   const last = [...chapters].reverse().find(c => !c.missing);
   if (last) addFin(last.frag);
   const title = doc.meta.title ? plainHtml(doc.meta.title) : esc(doc.fallbackTitle || T().untitled);
-  return { kind:"book", lang, W, cover: doc.cover, style: doc.meta.style, chapters, notice: doc.notice && T()[doc.notice],
+  // Sections open before a chapter (at = its index); one after the last chapter has nothing to open.
+  const sections = (doc.sections || []).filter(s => s.at < chapters.length).map((s, k) => {
+    const t = plainHtml(s.title); return { at: s.at + 1, id: "part-" + (k + 1), title: t, titleText: textOf(t) };
+  });
+  return { kind:"book", lang, W, cover: doc.cover, style: doc.meta.style, chapters, sections, notice: doc.notice && T()[doc.notice],
            meta: { title, titleText: textOf(title),
                    subtitle: doc.meta.subtitle ? plainHtml(doc.meta.subtitle) : null,
                    author: doc.meta.author ? plainHtml(doc.meta.author) : null } };
@@ -1255,8 +1299,13 @@ function chapterHead(c){
     + (c.author ? `<p class="author">${c.author}</p>` : ""));
 }
 function tocHeading(m){ return el("h2", "toc-heading", esc(m.W.contents)); }
+const sectionsAt = (m, i) => (m.sections || []).filter(s => s.at === i);
+function partHead(s){
+  return el("header", "part-head", `<h2 class="part-title">${s.title}</h2><div class="orn" aria-hidden="true"><span></span></div>`);
+}
 function tocItems(m){
-  return m.chapters.map(c => {
+  return m.chapters.flatMap(c => {
+    const before = sectionsAt(m, c.index).map(s => el("div", "toc-part", `<a href="#${s.id}">${s.title}</a>`));
     const d = el("div", "toc-item" + (c.missing ? " toc-missing" : ""));
     const inner = `<span class="toc-num">${numHtml(c.label)}</span>`
       + `<span class="toc-title">${c.title}${c.missing ? ` <em class="toc-note">(${esc(m.W.missing)})</em>` : ""}</span>`
@@ -1264,7 +1313,7 @@ function tocItems(m){
     d.innerHTML = c.missing
       ? `<span class="toc-row" title="${esc(T().fileMissing + (c.tried || ""))}">${inner}</span>`
       : `<a class="toc-row" href="#${c.id}">${inner}</a>`;
-    return d;
+    return [...before, d];
   });
 }
 
@@ -1284,7 +1333,9 @@ function scrollParts(m){
     const nav = el("nav", "toc"); nav.id = "toc"; nav.append(tocHeading(m), ...tocItems(m));
     if (m.notice) nav.append(el("p", "notice", esc(m.notice)));
     parts.push(nav);
-    m.chapters.filter(c => !c.missing).forEach(c => {
+    m.chapters.forEach(c => {
+      sectionsAt(m, c.index).forEach(s => { const p = el("section", "part"); p.id = s.id; p.append(partHead(s)); parts.push(p); });
+      if (c.missing) return;
       const sec = el("section", "chapter"); sec.id = c.id;
       if (c.cover) sec.append(coverFig(c.cover, "chapter-cover"));
       sec.append(chapterHead(c), c.frag);
@@ -1299,7 +1350,7 @@ function scrollParts(m){
    in the current style and text size, with a light/dark switch.
    Images are put inside the file so it works anywhere.
    ===================================================================== */
-const READER_ONLY = /\.(bar|menu|ed-bar|ed-name|slot|page|page-body|page-head|page-num|plate|drop)\b|#(welcome|loading|pages|styleMenu|openMenu|editor|edText)\b/;
+const READER_ONLY = /\.(bar|menu|toast|ed-bar|ed-name|slot|page|page-body|page-head|page-num|plate|drop)\b|#(welcome|loading|pages|styleMenu|openMenu|editor|edText)\b/;
 function savedCss(style){
   const keep = sel => {
     if (READER_ONLY.test(sel)) return false;
@@ -1332,8 +1383,9 @@ body{background:var(--paper)}
   .theme{display:none}
   body{background:#fff}
   #column{padding:0;max-width:none;font-size:calc(11pt * var(--text-scale))}
-  #column .toc,#column .chapter{break-before:page}
+  #column .toc,#column .chapter,#column .part{break-before:page}
   #column .chapter{padding-top:0}
+  #column .part{padding-top:35%}
   figure,img{break-inside:avoid}
   .chapter-head,.titleblock,.prose > :is(h1,h2,h3,h4,h5,h6){break-after:avoid}
 }
@@ -1402,8 +1454,246 @@ ${main.outerHTML}
 </body>
 </html>
 `;
-    const name = (m.meta.titleText || "").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim() || "story";
-    download(new Blob([html], { type: "text/html;charset=utf-8" }), name + ".html");
+    download(new Blob([html], { type: "text/html;charset=utf-8" }), downloadName(m) + ".html");
+  } finally { saving = false; }
+}
+const downloadName = m => (m.meta.titleText || "").replace(/[^\p{L}\p{N} ._-]+/gu, "").replace(/\s+/g, " ").trim() || "story";
+
+/* =====================================================================
+   EPUB (Ctrl+Alt+S, or the Aa menu): the text as an e-book, in the
+   current style. The reading app chooses the size, light or dark, and
+   the fonts if the style's own aren't on the device. All text is UTF-8.
+   ===================================================================== */
+const EPUB_CSS = `
+html,body{margin:0;padding:0;background:transparent;min-height:0}
+body{color:inherit}
+#column{max-width:none;margin:0;padding:0}
+#column .chapter{padding-top:0}
+#column > .titleblock{margin-top:3em}
+body.title-page #column > .titleblock{margin-top:30%}
+#column .chapter-head,#column .toc-heading{margin-top:2.5em}
+body.part-page #column .part-head{margin-top:35%}
+.toc-list .toc-list{margin:.2em 0 .6em}
+.chapter-head,.titleblock,.toc-heading,.prose > h1,.prose > h2,.prose > h3{page-break-after:avoid;break-after:avoid}
+figure,img{page-break-inside:avoid;break-inside:avoid}
+.prose pre{background:rgba(127,127,127,.12)}
+.prose ol.toc-list{list-style:none;margin:0;padding:0}
+.cover-page{margin:0;padding:0;text-align:center}
+.cover-page img{display:block;max-width:100%;max-height:100vh;margin:0 auto}
+figure.fullpage img{width:100%}`;
+/* The style's CSS with every token written out (light colours), since some e-readers don't know CSS variables */
+function epubCss(style){
+  let css = savedCss(style);
+  const was = root.dataset.theme; root.dataset.theme = "light";
+  const cs = getComputedStyle(root), vals = {};
+  for (const n of new Set(css.match(/--[\w-]+/g) || [])) vals[n] = cs.getPropertyValue(n).trim();
+  root.dataset.theme = was;
+  Object.assign(vals, { "--fs": "1em", "--fsA5": "1em", "--s": "1" });   // sizes relative, so the reader's size setting works
+  for (let i = 0; i < 6 && /var\(/.test(css); i++)
+    css = css.replace(/var\(\s*(--[\w-]+)\s*(?:,\s*([^()]*))?\)/g, (all, n, fb) => vals[n] || (fb != null ? fb.trim() : all));
+  return css + EPUB_CSS;
+}
+/* Images an e-book can hold; anything else (e.g. AVIF) becomes PNG */
+const EPUB_IMG = { "image/jpeg":"jpg", "image/png":"png", "image/gif":"gif", "image/webp":"webp", "image/svg+xml":"svg" };
+const EXT_IMG = { jpg:"image/jpeg", jpeg:"image/jpeg", png:"image/png", gif:"image/gif", webp:"image/webp", svg:"image/svg+xml" };
+const toPng = url => new Promise(res => {
+  const im = new Image();
+  im.onload = () => {
+    try{
+      const c = document.createElement("canvas"); c.width = im.naturalWidth; c.height = im.naturalHeight;
+      c.getContext("2d").drawImage(im, 0, 0); c.toBlob(b => res(b), "image/png");
+    }catch{ res(null); }
+  };
+  im.onerror = () => res(null); im.src = url;
+});
+async function epubImage(url){
+  let blob = null;
+  try{ const r = await fetch(url); if (r.ok) blob = await r.blob(); }catch{}
+  if (!blob) return null;
+  let type = (blob.type || "").toLowerCase().split(";")[0];
+  if (!EPUB_IMG[type]) type = EXT_IMG[((url.split(/[?#]/)[0].match(/\.(\w+)$/) || [])[1] || "").toLowerCase()] || "";
+  if (!EPUB_IMG[type] || /avif/i.test(blob.type)){ blob = await toPng(url); type = "image/png"; if (!blob) return null; }
+  return { bytes: new Uint8Array(await blob.arrayBuffer()), type, ext: EPUB_IMG[type] };
+}
+/* A plain zip (no compression, which EPUB allows), mimetype first */
+const CRC_TABLE = (() => { const t = new Uint32Array(256);
+  for (let n = 0; n < 256; n++){ let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; }
+  return t; })();
+const crc32 = b => { let c = 0xFFFFFFFF; for (let i = 0; i < b.length; i++) c = CRC_TABLE[(c ^ b[i]) & 255] ^ (c >>> 8); return (c ^ 0xFFFFFFFF) >>> 0; };
+function zipStore(files, type){
+  const enc = new TextEncoder(), parts = [], central = []; let offset = 0;
+  const d = new Date();
+  const time = (d.getHours() << 11) | (d.getMinutes() << 5) | (d.getSeconds() >> 1);
+  const date = ((d.getFullYear() - 1980) << 9) | ((d.getMonth() + 1) << 5) | d.getDate();
+  for (const f of files){
+    const name = enc.encode(f.name), data = typeof f.data === "string" ? enc.encode(f.data) : f.data, crc = crc32(data);
+    const h = new DataView(new ArrayBuffer(30));
+    h.setUint32(0, 0x04034b50, true); h.setUint16(4, 20, true);
+    h.setUint16(10, time, true); h.setUint16(12, date, true); h.setUint32(14, crc, true);
+    h.setUint32(18, data.length, true); h.setUint32(22, data.length, true); h.setUint16(26, name.length, true);
+    parts.push(h, name, data);
+    const c = new DataView(new ArrayBuffer(46));
+    c.setUint32(0, 0x02014b50, true); c.setUint16(4, 20, true); c.setUint16(6, 20, true);
+    c.setUint16(12, time, true); c.setUint16(14, date, true); c.setUint32(16, crc, true);
+    c.setUint32(20, data.length, true); c.setUint32(24, data.length, true); c.setUint16(28, name.length, true);
+    c.setUint32(42, offset, true);
+    central.push(c, name);
+    offset += 30 + name.length + data.length;
+  }
+  const size = central.reduce((s, p) => s + p.byteLength, 0);
+  const e = new DataView(new ArrayBuffer(22));
+  e.setUint32(0, 0x06054b50, true); e.setUint16(8, files.length, true); e.setUint16(10, files.length, true);
+  e.setUint32(12, size, true); e.setUint32(16, offset, true);
+  return new Blob([...parts, ...central, e], { type });
+}
+/* The same title and author always give the same book id, so a reading app updates the book instead of adding a copy */
+function uuidFrom(s){
+  let h = "";
+  for (let seed = 0; seed < 4; seed++){
+    let x = (0x811c9dc5 ^ Math.imul(seed + 1, 0x9e3779b9)) >>> 0;
+    for (const ch of s){ x ^= ch.codePointAt(0); x = Math.imul(x, 0x01000193) >>> 0; }
+    h += x.toString(16).padStart(8, "0");
+  }
+  return `${h.slice(0,8)}-${h.slice(8,12)}-5${h.slice(13,16)}-${"89ab"[parseInt(h[16], 16) & 3]}${h.slice(17,20)}-${h.slice(20,32)}`;
+}
+const xhtml = node => new XMLSerializer().serializeToString(node).split(' xmlns="http://www.w3.org/1999/xhtml"').join("");
+async function saveEpub(){
+  if (!doc || saving) return;
+  saving = true;
+  try{
+    const m = buildModel();
+    const style = root.dataset.style || DEFAULT_STYLE, lang = m.lang, W = words(lang);
+    const title = m.meta.titleText || T().untitled;
+    const author = m.meta.author ? textOf(m.meta.author) : "";
+    const wrap = () => { const d = el("div", "prose"); d.id = "column"; return d; };
+    let pages = [];   // in reading order: { id, href, title, cls, body }
+    const toc = [];   // { href, label, html, text, kids? } — a section holds its chapters in kids
+
+    if (m.cover){
+      const d = el("div", "cover-page"), i = new Image(); i.src = m.cover.url; i.alt = title; i.dataset.cover = "1"; d.append(i);
+      pages.push({ id: "cover", href: "cover.xhtml", title, cls: "cover", body: d });
+    }
+    if (m.kind === "single"){
+      const d = wrap(); d.append(titleBlock(m.meta), m.frag);
+      pages.push({ id: "text", href: "text.xhtml", title, body: d });
+      toc.push({ href: "text.xhtml", label: "", html: m.meta.title, text: title });
+    } else {
+      const t = wrap(); t.append(titleBlock(m.meta));
+      pages.push({ id: "title", href: "title.xhtml", title, cls: "title-page", body: t });
+      let into = toc;
+      m.chapters.forEach(c => {
+        sectionsAt(m, c.index).forEach(s => {
+          const d = wrap(), p = el("section", "part"); p.id = s.id; p.append(partHead(s)); d.append(p);
+          const href = s.id + ".xhtml";
+          pages.push({ id: s.id, href, title: s.titleText, cls: "part-page", body: d });
+          const entry = { href, label: "", html: s.title, text: s.titleText, kids: [], part: true };
+          toc.push(entry); into = entry.kids;
+        });
+        if (c.missing) return;
+        const d = wrap(), sec = el("section", "chapter"); sec.id = c.id;
+        if (c.cover) sec.append(coverFig(c.cover, "chapter-cover"));
+        sec.append(chapterHead(c), c.frag); d.append(sec);
+        const href = "ch" + c.index + ".xhtml";
+        pages.push({ id: "ch" + c.index, href, title: c.titleText, body: d });
+        into.push({ href, label: c.label, html: c.title, text: c.titleText });
+      });
+      // no chapter found: the contents point to the title page (an empty contents list is not a valid EPUB)
+      if (!toc.length) toc.push({ href: "title.xhtml", label: "", html: m.meta.title, text: title });
+    }
+    // Contents: the reading app's table of contents, and (in a book) a page after the title page
+    const navBody = wrap(), nav = el("nav");
+    nav.setAttributeNS("http://www.idpf.org/2007/ops", "epub:type", "toc"); nav.id = "toc";
+    nav.append(el("h2", "toc-heading", esc(W.contents)));
+    const list = items => {
+      const ol = el("ol", "toc-list");
+      items.forEach(c => {
+        const li = el("li", c.part ? "toc-part" : "toc-item"), a = el("a", c.part ? "" : "toc-row");
+        a.setAttribute("href", c.href);
+        a.innerHTML = c.part ? c.html : (c.label ? `<span class="toc-num">${numHtml(c.label)}</span> ` : "") + `<span class="toc-title">${c.html}</span>`;
+        li.append(a); if (c.kids && c.kids.length) li.append(list(c.kids)); ol.append(li);
+      });
+      return ol;
+    };
+    nav.append(list(toc)); navBody.append(nav);
+    const navPage = { id: "nav", href: "nav.xhtml", title: W.contents, cls: "contents-page", body: navBody };
+    if (m.kind === "book") pages.splice(pages.findIndex(p => p.id === "title") + 1, 0, navPage);
+
+    // Images go inside the book; one that can't be read is left out
+    const got = new Map(); let k = 0;
+    for (const p of pages) for (const img of [...p.body.querySelectorAll("img")]){
+      img.removeAttribute("decoding");
+      const url = img.src;
+      if (!got.has(url)) got.set(url, await epubImage(url).then(r => r && { ...r, name: "images/img" + (++k) + "." + r.ext, id: "img" + k }));
+      const r = got.get(url);
+      if (!r){ (img.closest("figure") || img).remove(); continue; }
+      img.setAttribute("src", r.name);
+      if (img.dataset.cover){ r.cover = true; img.removeAttribute("data-cover"); }
+    }
+    pages = pages.filter(p => p.id !== "cover" || p.body.querySelector("img"));
+    const imgs = [...got.values()].filter(Boolean);
+    const cover = imgs.find(r => r.cover);
+
+    const page = p => `<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE html>
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="${lang}" xml:lang="${lang}" data-style="${esc(style)}">
+<head>
+<meta charset="UTF-8"/>
+<title>${esc(p.title)}</title>
+<link rel="stylesheet" type="text/css" href="style.css"/>
+</head>
+<body${p.cls ? ` class="${p.cls}"` : ""}>
+${xhtml(p.body)}
+</body>
+</html>
+`;
+    const uid = "urn:uuid:" + uuidFrom(title + "\n" + author);
+    const opf = `<?xml version="1.0" encoding="UTF-8"?>
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="bookid" xml:lang="${lang}">
+<metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
+<dc:identifier id="bookid">${uid}</dc:identifier>
+<dc:title>${esc(title)}</dc:title>
+${author ? `<dc:creator>${esc(author)}</dc:creator>\n` : ""}<dc:language>${lang}</dc:language>
+<meta property="dcterms:modified">${new Date().toISOString().replace(/\.\d+Z$/, "Z")}</meta>
+${cover ? `<meta name="cover" content="${cover.id}"/>\n` : ""}</metadata>
+<manifest>
+<item id="nav" href="nav.xhtml" media-type="application/xhtml+xml" properties="nav"/>
+<item id="ncx" href="toc.ncx" media-type="application/x-dtbncx+xml"/>
+<item id="css" href="style.css" media-type="text/css"/>
+${pages.filter(p => p !== navPage).map(p => `<item id="${p.id}" href="${p.href}" media-type="application/xhtml+xml"/>`).join("\n")}
+${imgs.map(r => `<item id="${r.id}" href="${r.name}" media-type="${r.type}"${r.cover ? ' properties="cover-image"' : ""}/>`).join("\n")}
+</manifest>
+<spine toc="ncx">
+${pages.map(p => `<itemref idref="${p.id}"/>`).join("\n")}
+</spine>
+</package>
+`;
+    let order = 0;
+    const ncxPoints = items => items.map(c => { const n = ++order;
+      return `<navPoint id="np${n}" playOrder="${n}"><navLabel><text>${esc(c.text)}</text></navLabel><content src="${c.href}"/>`
+        + (c.kids && c.kids.length ? "\n" + ncxPoints(c.kids) + "\n" : "") + `</navPoint>`; }).join("\n");
+    const ncx = `<?xml version="1.0" encoding="UTF-8"?>
+<ncx xmlns="http://www.daisy.org/z3986/2005/ncx/" version="2005-1">
+<head><meta name="dtb:uid" content="${uid}"/></head>
+<docTitle><text>${esc(title)}</text></docTitle>
+<navMap>
+${ncxPoints(toc)}
+</navMap>
+</ncx>
+`;
+    const files = [
+      { name: "mimetype", data: "application/epub+zip" },
+      { name: "META-INF/container.xml", data: `<?xml version="1.0" encoding="UTF-8"?>
+<container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container">
+<rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles>
+</container>
+` },
+      { name: "OEBPS/content.opf", data: opf },
+      { name: "OEBPS/toc.ncx", data: ncx },
+      { name: "OEBPS/style.css", data: epubCss(style) },
+      ...(pages.includes(navPage) ? [] : [navPage]).concat(pages).map(p => ({ name: "OEBPS/" + p.href, data: page(p) })),
+      ...imgs.map(r => ({ name: "OEBPS/" + r.name, data: r.bytes })),
+    ];
+    download(zipStore(files, "application/epub+zip"), downloadName(m) + ".epub");
   } finally { saving = false; }
 }
 
@@ -1411,7 +1701,7 @@ ${main.outerHTML}
    A5 LAYOUT
    ===================================================================== */
 const SPLITTABLE = /^(P|BLOCKQUOTE|UL|OL|PRE)$/;
-const keepWithNext = e => /^H[1-6]$/.test(e.tagName) || e.classList.contains("chapter-head") || e.classList.contains("toc-heading");
+const keepWithNext = e => /^H[1-6]$/.test(e.tagName) || e.classList.contains("chapter-head") || e.classList.contains("toc-heading") || e.classList.contains("toc-part");
 
 function breakpoints(e){
   const pts = []; const isPre = e.tagName === "PRE";
@@ -1517,7 +1807,7 @@ function renderPages(m){
   const host = $("#pages"); host.innerHTML = "";
   scaleToFit();
   const P = makePager(host, m.lang);
-  const padToRecto = () => { if (P.pages.length % 2) P.newPage("front blank"); };   // page 1 always on a right-hand page
+  const padToRecto = (cls = "front blank") => { if (P.pages.length % 2) P.newPage(cls); };   // page 1 always on a right-hand page
 
   if (m.cover){ P.newPage("front cover-page" + (isA5Shape(m.cover) ? " plate" : "")).append(coverFig(m.cover, "cover")); }
   if (m.kind === "single"){
@@ -1529,7 +1819,15 @@ function renderPages(m){
     if (m.notice) toc.push(el("p", "notice", esc(m.notice)));
     P.flow(toc, "front contents-page").closest(".slot").id = "toc";
     padToRecto();
-    m.chapters.filter(c => !c.missing).forEach(c => {
+    m.chapters.forEach(c => {
+      // A section opens on a right-hand page of its own, with a blank page behind it.
+      sectionsAt(m, c.index).forEach(s => {
+        padToRecto("body blank");
+        const body = P.newPage("body part-page", { chapter: s.titleText });
+        body.append(partHead(s)); body.closest(".slot").id = s.id;
+        P.newPage("body blank");
+      });
+      if (c.missing) return;
       const nodes = [];
       if (c.cover) nodes.push(coverFig(c.cover, "chapter-cover"));
       nodes.push(chapterHead(c), ...c.frag.children);
@@ -1542,6 +1840,7 @@ function renderPages(m){
     if (!pg.classList.contains("body")) return;
     pg.dataset.n = ++n;
     pg.querySelector(".page-num").textContent = n;
+    if (pg.classList.contains("blank") || pg.classList.contains("part-page")){ pg.querySelector(".page-num").textContent = ""; return; }   // counted, not printed
     if (pg.dataset.first || pg.classList.contains("plate") || pg.querySelector(".chapter-head,.titleblock")) return;
     pg.querySelector(".page-head").textContent =
       m.kind === "single" ? m.meta.titleText : (i % 2 ? m.meta.titleText : pg.dataset.chapter);
@@ -1639,15 +1938,26 @@ async function render(keepPlace){
    ===================================================================== */
 async function openEntries(entries, name){
   if (!canOpen() || !entries.length) return;
-  if (source && source.close) source.close();
   const src = fileSource(entries, name);
   $("#loading").hidden = false;
-  clearUrl();
   const ok = await openSource(src);
-  if (ok){ source = src; render(false); }
-  else { $("#loading").hidden = true; showMsg(T().noFiles); }
+  if (ok){
+    // only now let go of the old files (their images stay until the new story is open)
+    const old = source; source = src;
+    if (old && old !== src && old.close) old.close();
+    clearUrl(); render(false);
+  } else { src.close(); $("#loading").hidden = true; showMsg(T().noFiles); }
 }
-function showMsg(t){ const m = $("#welcomeMsg"); m.textContent = t; m.hidden = !t; if (!doc) render(false); }
+/* Messages: on the opening screen, or in a small note at the foot of the page while a story is open */
+let toastTimer = 0;
+function showMsg(t){
+  if (doc){
+    const n = $("#toast"); n.textContent = t || ""; n.hidden = !t;
+    clearTimeout(toastTimer); if (t) toastTimer = setTimeout(() => { n.hidden = true; }, 4500);
+    return;
+  }
+  const m = $("#welcomeMsg"); m.textContent = t; m.hidden = !t; render(false);
+}
 
 function entriesFromInput(files){
   const list = [...files];
@@ -1726,6 +2036,14 @@ const toggleStyleMenu = () => {
     b.setAttribute("aria-checked", st.mode === "a5" && st.page === p); b.onclick = () => setPage(p); row.append(b);
   });
   m.append(row);
+  if (doc){
+    const ex = el("div", "row"); ex.append(el("span", null, esc(T().exportAs)));
+    [["epub", T().epubTitle, saveEpub], ["html", T().htmlTitle, saveHtml]].forEach(([k, t, fn]) => {
+      const b = el("button", null, `<span class="sc">${k}</span>`); b.title = t; b.setAttribute("role", "menuitem");
+      b.onclick = () => { m.hidden = true; fn(); }; ex.append(b);
+    });
+    m.append(ex);
+  }
   m.hidden = false;
   focusMenu(m, $("#styleBtn"));
 };
@@ -1780,6 +2098,10 @@ const nextUiLang = () => { const keys = Object.keys(WORDS); setUiLang(keys[(keys
 $("#langBtn").onclick = nextUiLang;
 $("#tocBtn").onclick = goToc;
 $("#printBtn").onclick = () => window.print();
+/* Print in light colours, whatever the screen shows (also for the browser's own Print command) */
+let themeBeforePrint = null;
+addEventListener("beforeprint", () => { themeBeforePrint = root.dataset.theme; root.dataset.theme = "light"; });
+addEventListener("afterprint", () => { if (themeBeforePrint) root.dataset.theme = themeBeforePrint; themeBeforePrint = null; });
 /* The paste box on the opening screen */
 function pasteBox(box, btn){
   const read = async () => {
@@ -1884,6 +2206,8 @@ document.addEventListener("keydown", e => {
     closeMenus(); if (was && menuTrigger) menuTrigger.focus();
     return;
   }
+  // Ctrl+Alt+S / Cmd+Option+S: save it as an e-book (the physical S key: Option+S types "ß" on a Mac)
+  if ((e.ctrlKey || e.metaKey) && e.altKey && !e.shiftKey && e.code === "KeyS" && doc){ e.preventDefault(); saveEpub(); return; }
   // Ctrl+S / Cmd+S: save what is open as one simple .html file
   if ((e.ctrlKey || e.metaKey) && !e.altKey && e.key.toLowerCase() === "s" && doc){ e.preventDefault(); saveHtml(); return; }
   if (e.metaKey || e.ctrlKey || e.altKey || /INPUT|TEXTAREA/.test(e.target.tagName)) return;
